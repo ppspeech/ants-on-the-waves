@@ -189,15 +189,15 @@ const RES={ok:"Great",mid:"Okay",no:"Needs work"};
 const resLabel=r=>RES[r]||({L:"Needs work (lateral)",P:"Needs work (palatal)",O:"Needs work (other)"}[r])||r;
 const pts=r=>r==="ok"?1:r==="mid"?.5:0;
 /* model waves for the tutorial: hills as [centre Hz, height, width Hz] */
-const MODELS={ahh:{name:"‘ahh’",hills:[[950,1,650]]},shh:{name:"‘shh’",hills:[[3300,1,900],[5600,.4,1300]]},clear:{name:"clear",hills:[[7200,1,1500]]},slushy:{name:"slushy",hills:[[3700,1,1100],[6200,.4,1500]]}};
+const MODELS={ahh:{name:"‘ahh’",hills:[[1000,1,550],[2800,.4,450]]},shh:{name:"‘shh’",hills:[[3300,1,900],[5600,.4,1300]]},clear:{name:"clear",hills:[[7200,1,1500]]},slushy:{name:"slushy",hills:[[3700,1,1100],[6200,.4,1500]]}};
 function modelY(key,fr){let y=0;MODELS[key].hills.forEach(([c,a,wd])=>{const d=(fr-c)/wd;y=Math.max(y,a*Math.exp(-d*d));});return y;}
 function tutPages(c){const z=c.sound==="z", t=z?"zzz":"sss", n=z?"z":"s";
  return [
   {h:"Mic check",kid:["A plug-in mic works best. Earbuds with a mic are fine.","Sit about a hand away from it."],live:1,cue:"Start the microphone. Check the wave lifts when you talk."},
   {num:1,h:"Step 1: The wave",kid:["The wave is a picture of your sound.","Talk into the mic. See the wave move?"],live:1,cue:"Let them play: talk, hum, whisper, clap."},
   {h:"Step 1: The wave. Hills",kid:["Sounds make hills in the wave.","We watch where the hill sits: left, middle or right."],live:1,cue:"Point to a hill. Ask: left, middle or right?"},
-  {num:2,h:"Step 2: ‘Ahh’ sounds",kid:["Here is my wave for ‘ahh’.","The hill is all the way to the left."],model:"ahh",cue:"Trace the hill with your finger."},
-  {h:"Step 2: ‘Ahh’. Now you try",kid:["Say ‘ahh’. Where is your hill?","Taller or shorter doesn’t matter. Just look at left and right."],live:1,model:"ahh",cue:"The line is the model. Their wave only needs its hill in the same place."},
+  {num:2,h:"Step 2: ‘Ahh’ sounds",kid:["Here is my wave for ‘ahh’.","The biggest hill is all the way to the left.","Little hills next to it are fine. We watch the biggest one."],model:"ahh",cue:"Trace the hill with your finger."},
+  {h:"Step 2: ‘Ahh’. Now you try",kid:["Say ‘ahh’. Where is your biggest hill?","Taller or shorter doesn’t matter. Just look at left and right."],live:1,model:"ahh",cue:"The line is the model. Their wave only needs its hill in the same place."},
   {num:3,h:"Step 3: ‘Shh’ sounds",kid:["Different sounds make hills in different places.","For ‘shh’ the hill moves to the middle. Switch the waves to compare."],toggle:["shh","ahh"],cue:"Switch back and forth. Ask which hill is further right."},
   {h:"Step 3: ‘Shh’. Now you try",kid:["Say a long ‘shh’.","Is your hill in the middle?"],live:1,model:"shh",cue:"Quiet finger on lips helps keep it long."},
   {num:4,h:`Step 4: ‘${t[0].toUpperCase()+t.slice(1)}’ sounds`,kid:[`For a clear ‘${t}’ the hill is far to the right.`],model:"clear",cue:`Model your own ‘${t}’ after this so they hear it.`},
@@ -502,7 +502,7 @@ function clientTab(c){
    <p class="hint">Phone and laptop mics differ in the high frequencies, so set the zone with the same device you practise on.</p></section>
    <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
 }
-function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 11. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
+function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 12. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
 
 /* ---------- actions ---------- */
 function setActive(id){S.active=id;S.confirmDel=false;S.blockEnd=null;S.pos=0;S.quiz=null;lsSet(LSA,id);loadDraft();S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0));}
