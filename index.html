@@ -92,6 +92,10 @@ details.card .stack{gap:var(--space-sm)}
 .inst .lead p{font-size:clamp(1.1rem,2.2vw,1.45rem);font-weight:600;line-height:1.3}
 .inst .word{min-height:0;font-size:clamp(1.8rem,5vw,3rem);justify-content:flex-start}
 .sea.q{height:clamp(220px,calc(100dvh - 480px),760px)}
+.prog{height:6px;border-radius:var(--radius-pill);background:var(--color-paper-3);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:var(--radius-pill);background:var(--color-sea)}
+.seaword{position:absolute;top:var(--space-md);left:50%;translate:-50% 0;max-width:calc(100% - 2 * var(--space-md));display:flex;align-items:center;gap:var(--space-sm);font-size:clamp(2rem,6vw,3.6rem);font-weight:700;letter-spacing:-.02em;line-height:1.1;text-align:center;pointer-events:none}
+.seaword:empty{display:none}
 .over{position:absolute;top:var(--space-xs);right:var(--space-xs);display:flex;gap:var(--space-xs)}
 .over .btn{background:var(--color-card)}
 .kidtop{display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap}
@@ -218,7 +222,7 @@ function tutPages(c){const z=c.sound==="z", t=z?"zzz":"sss", n=z?"z":"s";
   {h:"Step 5: Now you try",kid:["Can you get the ant into the green?"],live:1,ant:1,zone:1,cue:`First tap “Set green from my ${n}” and hold your clearest ${n} for 2 seconds. Then try a slushy one: the ant should drop out of the green. Later, reset it from the child’s best.`},
   {h:"All done!",kid:["You can pause the wave, or keep a picture of it to compare.","Next: Free play, or start a Quest."],live:1,ant:1,zone:1,end:1,cue:"Free play has no scoring. A Quest counts tries and moves through the levels."}
  ];}
-const DEFAULT_ZONE={s:{lo:5000,hi:12000},z:{lo:4500,hi:12000}};
+const DEFAULT_ZONE={s:{lo:6000,hi:12000},z:{lo:5500,hi:12000}};
 const SCALE={lo:500,hi:11500};
 
 /* ---------- state ---------- */
@@ -440,19 +444,20 @@ function kidPanel(c){
      <div class="row" style="justify-content:center">${b.next?`<button class="btn primary" type="button" data-act="${b.next}">${esc(b.nextLabel)}</button>`:""}<button class="btn" type="button" data-act="mode" data-m="free">Free play</button></div></div></section>`;}
   const fb=showFb(c);
   const over=`<div class="over"><button class="btn sm" type="button" data-act="pause" aria-pressed="${S.paused}">${S.paused?"Start wave":"Pause wave"}</button><button class="btn sm" type="button" data-act="ghost">${S.ghost?"Clear picture":"Keep a picture"}</button></div>`;
-  const seaBox=()=>`<div class="sea ${S.mode==="quest"?"q":""}"><canvas id="seaC" aria-hidden="true"></canvas><span class="ant hide" id="ant" aria-hidden="true">🐜</span>${over}</div>`;
+  const wordHtml=w=>{const pc=picFor(w); return w?(pc?`<span aria-hidden="true">${pc}</span>`:"")+`<span>${esc(w)}</span>`:"";};
+  const seaBox=()=>`<div class="sea ${S.mode==="quest"?"q":""}"><canvas id="seaC" aria-hidden="true"></canvas><div class="seaword" id="wordBox">${S.mode==="learn"?"":wordHtml(item)}</div><span class="ant hide" id="ant" aria-hidden="true">🐜</span>${over}</div>`;
   if(S.mode==="learn"){
     const P=tutPages(c), i=Math.min(S.learnStep,P.length-1), tp=P[i]; const mk=tp.toggle?tp.toggle[S.tutT?1:0]:null; const key=mk||tp.model;
     const nm=k=>k==="clear"||k==="slushy"?`${MODELS[k].name} ${c.sound}`:MODELS[k].name;
     const extra=`${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live&&tp.zone&&!tp.end?`<button class="btn sm primary" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set green from my ${c.sound}</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set green from child’s best</button>`:""}${S.mic.on&&key?`<button class="btn sm" type="button" data-act="${CM[key]?"modelReset":"modelSet"}" data-k="${key}">${CM[key]?"Reset red line":"Use my wave as the red line"}</button><span class="hint">Red line: ${esc(nm(key))}</span>`:""}`;
-    return `<section class="kidp" aria-label="Tutorial"><div class="inst"><div class="lead"><span class="hint">${esc(tp.h)} <span class="num">(${i+1} of ${P.length})</span></span>${tp.kid.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+    return `<section class="kidp" aria-label="Tutorial"><div class="inst"><div class="lead"><span class="hint">${esc(tp.h)}</span>${tp.kid.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
       <span class="row"><button class="btn" type="button" data-act="learnPrev" ${i?"":"disabled"}>Back</button>${tp.end?`<button class="btn" type="button" data-act="mode" data-m="quest">Quest</button><button class="btn primary" type="button" data-act="mode" data-m="free">Free play</button>`:`<button class="btn primary" type="button" data-act="learnNext">Next</button>`}</span></div>
+     <div class="prog" role="progressbar" aria-label="Tutorial progress" aria-valuemin="1" aria-valuemax="${P.length}" aria-valuenow="${i+1}"><i style="width:${Math.round((i+1)/P.length*100)}%"></i></div>
      ${seaBox()}${extra?`<div class="seabtns">${extra}</div>`:""}</section>`;
   }
-  return `<section class="kidp" aria-label="Practice"><div class="inst"><div class="lead"><span class="hint">${S.mode==="quest"?`Quest, level ${c.level||1}: ${esc(levelsOf(c)[(c.level||1)-1].name)}${total?`, try ${Math.min(blockTrials.length+1,total)} of ${total}`:""}`:"Free play"}</span><p>${S.mic.on?"Can you get the ant into the green?":"Start the microphone, then the ant will move"}</p></div>
-    <div class="word" id="wordBox">${pic?`<span class="e" aria-hidden="true">${pic}</span>`:""}<span>${esc(item)}</span></div></div>
+  return `<section class="kidp" aria-label="Practice"><div class="inst"><div class="lead"><span class="hint">${S.mode==="quest"?`Quest, level ${c.level||1}: ${esc(levelsOf(c)[(c.level||1)-1].name)}${total?`, try ${Math.min(blockTrials.length+1,total)} of ${total}`:""}`:"Free play"}</span><p>${S.mic.on?"Can you get the ant into the green?":"Start the microphone, then the ant will move"}</p></div></div>
    ${seaBox()}
-   ${S.mode==="free"?`<div class="seabtns"><label class="vh" for="wordIn">Word to practise</label><input type="text" id="wordIn" data-in="word" value="${esc(S.word||"")}" placeholder="Type a word to practise" maxlength="40" autocomplete="off"></div>`:""}
+   ${S.mode==="free"?`<div class="seabtns"><label class="vh" for="wordIn">Word to practise</label><input type="text" id="wordIn" data-in="word" value="${esc(S.word||"")}" placeholder="Type a word to practise" maxlength="40" autocomplete="off"><button class="btn" type="button" data-act="wordClear">Clear</button></div>`:""}
    ${total?`<div class="stars">${Array.from({length:total},(_,k)=>{const r=blockTrials[k];return star(r?(r.r==="ok"?"on":r.r==="mid"?"mid":"miss"):"");}).join("")}</div>`:""}</section>`;
 }
 function adultPanel(c){
@@ -470,7 +475,8 @@ function adultPanel(c){
     <label class="f" for="sens">Mic sensitivity<span class="row" style="flex-wrap:nowrap"><span class="hint">low</span><input type="range" id="sens" data-in="sens" min="2" max="14" step="1" value="${16-S.thr}" style="flex:1;min-width:0"><span class="hint">high</span></span></label></div>
     <div class="row"><span class="lab">The app hears:</span><span class="pill" id="nState">Quiet</span></div>
     <div class="nums"><div class="n"><b id="nM1">–</b><span>centre (M1) now</span></div><div class="n"><b id="nM3">–</b><span>skew (M3) now</span></div><div class="n"><b id="nTry">–</b><span>this try</span></div></div>
-        <p class="hint">${zoneTxt}</p><div class="row"><button class="btn sm" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set from my /${c.sound}/</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set from child’s best</button></div></div></details></section>`;
+        <p class="hint">${zoneTxt}</p><div class="row"><button class="btn sm" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set from my /${c.sound}/</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set from child’s best</button></div>
+    <div class="callout c-sky"><b>Send it home</b><p>This link opens the app with your green line, sound, sensitivity and red lines already set, so parents skip the setup.</p><div class="row"><button class="btn sm primary" type="button" data-act="shareLink">Copy link for parents</button></div>${S.shareUrl?`<label class="vh" for="shareUrl">Link for parents</label><input type="text" id="shareUrl" readonly value="${esc(S.shareUrl)}" style="width:100%">`:""}</div></div></details></section>`;
 }
 function questSetup(c){
   const L=levelsOf(c), lv=c.level||1, st=setupOf(c), words=lv===3||lv===4;
@@ -519,7 +525,7 @@ function clientTab(c){
    <p class="hint">Phone and laptop mics differ in the high frequencies, so set the zone with the same device you practise on.</p></section>
    <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
 }
-function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 17. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
+function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 18. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
 
 /* ---------- actions ---------- */
 function setActive(id){S.active=id;S.confirmDel=false;S.blockEnd=null;S.pos=0;S.quiz=null;lsSet(LSA,id);loadDraft();S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0));}
@@ -578,6 +584,9 @@ $app.addEventListener("click",e=>{
     case "setup": {const k=b.dataset.k, v=b.dataset.v; c.setup=setupOf(c); c.setup[k]=k==="n"?+v:k==="wave"?v:v==="true"; saveAll(); render(); break;}
     case "modelSet": if(wave){let mx=0; wave.forEach(v=>{if(v>mx)mx=v;}); if(mx<.15){toast("Make the sound, pause the wave, then tap this");break;} CM[b.dataset.k]=Array.from(wave,v=>+Math.min(1,v/mx).toFixed(3)); lsSet("aotw-models",CM); toast("Red line set from your wave");} render(); break;
     case "modelReset": delete CM[b.dataset.k]; lsSet("aotw-models",CM); render(); break;
+    case "shareLink": {const z=zoneOf(c); const q=["s="+c.sound,"g="+z.lo,"v="+(16-S.thr)]; Object.keys(CM).forEach(k=>{if(MODELS[k]) q.push("m."+k+"="+CM[k].map(v=>Math.round(v*35).toString(36)).join(""));});
+      S.shareUrl=location.href.split("#")[0]+"#"+q.join("&"); S.liveOpen=true; const done=()=>toast("Link copied"); try{navigator.clipboard.writeText(S.shareUrl).then(done,()=>toast("Copy the link from the box"));}catch(err){toast("Copy the link from the box");} render(); break;}
+    case "wordClear": S.word=""; render(); break;
     case "tutSwitch": S.tutT=!S.tutT; render(); break;
     case "pause": S.paused=!S.paused; render(); break;
     case "ghost": S.ghost=S.ghost?null:(wave?Float32Array.from(wave):null); render(); break;
@@ -598,7 +607,7 @@ $app.addEventListener("change",e=>{
   if(k==="sound"){c.sound=t.value;c.zone=null;c.level=1;saveAll();render();return;}
   if(k==="zlo"||k==="zhi"){const v=parseInt(t.value,10);if(isNaN(v))return;const z=Object.assign({},zoneOf(c),c.zone||{});z[k==="zlo"?"lo":"hi"]=Math.max(1500,Math.min(12000,v));if(z.lo>=z.hi){toast("“From” needs to be lower than “to”");render();return;}z.src=z.src||"you";z.date=today();c.zone=z;saveAll();render();return;}
 });
-$app.addEventListener("input",e=>{const t=e.target,c=cur(); if(t.dataset.in==="word"){S.word=t.value.trim(); const wb=document.getElementById("wordBox"); if(wb){const pc=picFor(S.word); wb.innerHTML=(pc?`<span class="e" aria-hidden="true">${pc}</span>`:"")+`<span>${esc(S.word)}</span>`;} return;}
+$app.addEventListener("input",e=>{const t=e.target,c=cur(); if(t.dataset.in==="word"){S.word=t.value.trim(); const wb=document.getElementById("wordBox"); if(wb){const pc=picFor(S.word); wb.innerHTML=S.word?(pc?`<span aria-hidden="true">${pc}</span>`:"")+`<span>${esc(S.word)}</span>`:"";} return;}
   if(t.dataset.in==="sens"){S.thr=16-(+t.value);try{localStorage.setItem("aotw-sens",t.value);}catch(err){} return;} if(t.dataset.in==="code"&&t.value.trim()){c.code=t.value.trim();clearTimeout(S.saveT);S.saveT=setTimeout(saveAll,600);}});
 $app.addEventListener("submit",e=>{e.preventDefault(); if(e.target.dataset.form!=="add")return;
   const code=document.getElementById("newCode").value.trim(); if(!code)return;
@@ -612,6 +621,10 @@ $app.addEventListener("toggle",e=>{if(e.target.id==="liveBox")S.liveOpen=e.targe
 try{const st=JSON.parse(localStorage.getItem(LS)||"{}")||{};Object.values(st).forEach(x=>{if(x&&x.id)S.clients[x.id]=x;});}catch(e){S.localOk=false;}
 {const a=lsGet(LSA),ids=Object.keys(S.clients); if(S.clients[a])setActive(a); else if(ids.length)setActive(ids[0]);}
 if(!cur()){const c={id:uid(),code:"me",sound:"s",zone:null,level:1,sessions:[],created:Date.now()}; S.clients[c.id]=c; setActive(c.id); saveAll();}
+try{ if(location.hash.length>3){const c=cur(), h={}; location.hash.slice(1).split("&").forEach(kv=>{const i=kv.indexOf("="); if(i>0) h[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
+  if(h.s==="s"||h.s==="z") c.sound=h.s; const g=parseInt(h.g,10); if(g>=1500&&g<=12000) c.zone={lo:g,hi:12000,src:"you",date:today()};
+  const v=parseInt(h.v,10); if(v>=2&&v<=14){S.thr=16-v; localStorage.setItem("aotw-sens",String(v));}
+  Object.keys(MODELS).forEach(k=>{const m=h["m."+k]; if(m&&/^[0-9a-z]{20,200}$/.test(m)) CM[k]=m.split("").map(ch=>parseInt(ch,36)/35);}); lsSet("aotw-models",CM); saveAll(); history.replaceState(null,"",location.pathname+location.search); }}catch(e){}
 S.tab="practice"; render(); requestAnimationFrame(tick);
 })();
 </script>
