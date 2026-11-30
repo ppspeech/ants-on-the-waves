@@ -88,6 +88,9 @@ details.card .stack{gap:var(--space-sm)}
 .modes{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;justify-content:space-between}
 .kidp{display:grid;gap:var(--space-sm);min-width:0}
 .inst{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-sm) var(--space-lg);flex-wrap:wrap;border-bottom:1px solid var(--color-rule);padding-bottom:var(--space-xs)}
+.inst.t{align-items:flex-start;flex-wrap:nowrap}
+.inst.t .lead{min-height:calc(1.2em + 3 * 1.3 * clamp(1.1rem,2.2vw,1.45rem) + 8px);align-content:start}
+.inst.t>.row{flex:0 0 auto;flex-wrap:nowrap}
 .inst .lead{display:grid;gap:var(--space-2xs);min-width:0}
 .inst .lead p{font-size:clamp(1.1rem,2.2vw,1.45rem);font-weight:600;line-height:1.3}
 .inst .word{min-height:0;font-size:clamp(1.8rem,5vw,3rem);justify-content:flex-start}
@@ -462,7 +465,7 @@ function kidPanel(c){
     const P=tutPages(c), i=Math.min(S.learnStep,P.length-1), tp=P[i]; const mk=tp.toggle?tp.toggle[S.tutT?1:0]:null; const key=mk||tp.model;
     const nm=k=>k==="clear"||k==="slushy"?`${MODELS[k].name} ${c.sound}`:MODELS[k].name;
     const extra=`${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live&&tp.zone&&!tp.end?`<button class="btn sm primary" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set green from my ${c.sound}</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set green from child’s best</button>`:""}${S.mic.on&&key?`<button class="btn sm ${CM[key]?"":"primary"}" type="button" data-act="modelRec" data-k="${key}" ${S.rec?"disabled":""}>${S.rec?"Listening… keep going":`Record my ${esc(nm(key))} as the red line`}</button>${CM[key]?`<button class="btn sm ghost" type="button" data-act="modelReset" data-k="${key}">Reset</button>`:""}<span class="hint">Red line: ${esc(nm(key))}</span>`:""}`;
-    return `<section class="kidp" aria-label="Tutorial"><div class="inst"><div class="lead"><span class="hint">${esc(tp.h)}</span>${tp.kid.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+    return `<section class="kidp" aria-label="Tutorial"><div class="inst t"><div class="lead"><span class="hint">${esc(tp.h)}</span>${tp.kid.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
       <span class="row"><button class="btn" type="button" data-act="learnPrev" ${i?"":"disabled"}>Back</button>${tp.end?`<button class="btn" type="button" data-act="mode" data-m="quest">Quest</button><button class="btn primary" type="button" data-act="mode" data-m="free">Free play</button>`:`<button class="btn primary" type="button" data-act="learnNext">Next</button>`}</span></div>
      <ol class="prog" aria-label="Tutorial pages">${P.map((q,k)=>`<li><button type="button" class="${k<i?"past":""}" data-act="learnGo" data-i="${k}" aria-current="${k===i?"step":"false"}" title="${esc(q.h)}"><span class="vh">${k+1}. ${esc(q.h)}</span></button></li>`).join("")}</ol>
      ${seaBox()}${extra?`<div class="seabtns">${extra}</div>`:""}</section>`;
@@ -537,7 +540,7 @@ function clientTab(c){
    <p class="hint">Phone and laptop mics differ in the high frequencies, so set the zone with the same device you practise on.</p></section>
    <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
 }
-function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 24. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
+function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 25. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
 
 /* ---------- actions ---------- */
 function setActive(id){S.active=id;S.confirmDel=false;S.blockEnd=null;S.pos=0;S.quiz=null;lsSet(LSA,id);loadDraft();S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0));}
