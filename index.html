@@ -189,7 +189,7 @@ const RES={ok:"Great",mid:"Okay",no:"Needs work"};
 const resLabel=r=>RES[r]||({L:"Needs work (lateral)",P:"Needs work (palatal)",O:"Needs work (other)"}[r])||r;
 const pts=r=>r==="ok"?1:r==="mid"?.5:0;
 /* model waves for the tutorial: hills as [centre Hz, height, width Hz] */
-const MODELS={ahh:{name:"‘ahh’",hills:[[1500,1,800]]},shh:{name:"‘shh’",hills:[[3300,1,900],[5600,.4,1300]]},clear:{name:"clear",hills:[[7200,1,1500]]},slushy:{name:"slushy",hills:[[3700,1,1100],[6200,.4,1500]]}};
+const MODELS={ahh:{name:"‘ahh’",hills:[[950,1,650]]},shh:{name:"‘shh’",hills:[[3300,1,900],[5600,.4,1300]]},clear:{name:"clear",hills:[[7200,1,1500]]},slushy:{name:"slushy",hills:[[3700,1,1100],[6200,.4,1500]]}};
 function modelY(key,fr){let y=0;MODELS[key].hills.forEach(([c,a,wd])=>{const d=(fr-c)/wd;y=Math.max(y,a*Math.exp(-d*d));});return y;}
 function tutPages(c){const z=c.sound==="z", t=z?"zzz":"sss", n=z?"z":"s";
  return [
@@ -208,7 +208,7 @@ function tutPages(c){const z=c.sound==="z", t=z?"zzz":"sss", n=z?"z":"s";
   {h:"All done!",kid:["You can pause the wave, or keep a picture of it to compare.","Next: Free play, or start a Quest."],live:1,ant:1,zone:1,end:1,cue:"Free play has no scoring. A Quest counts tries and moves through the levels."}
  ];}
 const DEFAULT_ZONE={s:{lo:5000,hi:12000},z:{lo:4500,hi:12000}};
-const SCALE={lo:1500,hi:11500};
+const SCALE={lo:500,hi:11500};
 
 /* ---------- state ---------- */
 const LS="aotw-clients", LSD="aotw-draft", LSA="aotw-active";
@@ -328,7 +328,7 @@ function paint(f,t,dt){
       const loud=f.spec&&f.db>(S.noise==null?-200:S.noise)+6; let top=-200; const raw=new Float32Array(N);
       if(loud){const half=Math.max(2,Math.round(450/f.binHz)); for(let k=0;k<N;k++){const i=Math.round(frOf(k)/f.binHz); let v=0,n=0; for(let j=-half;j<=half;j++){const q=f.spec[i+j]; if(q>-200){v+=q;n++;}} raw[k]=n?v/n:-200; if(raw[k]>top) top=raw[k];}
         sea.top=sea.top==null?top:Math.max(top,sea.top-dt*.01);}
-      for(let k=0;k<N;k++){const y=loud?Math.max(0,Math.min(1,(raw[k]-(sea.top-40))/40)):0; wave[k]+=(y-wave[k])*ease;}
+      for(let k=0;k<N;k++){const y=loud?Math.pow(Math.max(0,Math.min(1,(raw[k]-(sea.top-36))/36)),1.6):0; wave[k]+=(y-wave[k])*ease;}
       if(f.fric&&f.m1s) sea.x+=(xOf(f.m1s)-sea.x)*(1-Math.exp(-dt/320));
       inZone=f.on&&f.m1s>=z.lo&&f.m1s<=z.hi;
     }
