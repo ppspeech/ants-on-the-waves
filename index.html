@@ -77,13 +77,19 @@ label.f{display:grid;gap:var(--space-2xs);font-size:var(--text-sm);font-weight:7
 .banner{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-xs) var(--space-sm);padding:var(--space-xs) var(--space-md);margin-bottom:var(--space-md);border-radius:var(--radius-stock);background:var(--tint-sand);font-size:var(--text-sm)}
 
 /* practice layout */
-.prac{display:grid;gap:var(--space-md);align-items:start}
+.prac{display:grid;gap:var(--space-md);align-items:start;max-width:1080px;width:100%;margin-inline:auto}
+details.card>summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);cursor:pointer;font-weight:700;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::before{content:"+";font-weight:700;margin-right:var(--space-xs)}
+details.card[open]>summary::before{content:"–"}
+details.card[open]>summary{margin-bottom:var(--space-sm)}
+details.card .stack{gap:var(--space-sm)}
 .modes{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;justify-content:space-between}
 .kidp{border-radius:var(--radius-card);background:var(--tint-sky);padding:var(--space-md);display:grid;gap:var(--space-sm);min-width:0}
 .kidtop{display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap}
 .word{display:flex;align-items:center;justify-content:center;gap:var(--space-sm);min-height:72px;font-size:clamp(2rem,6vw,3.4rem);font-weight:700;letter-spacing:-.02em;text-align:center}
 .word .e{font-size:.9em}
-.sea{position:relative;width:100%;aspect-ratio:16/7;max-height:46vh;border-radius:var(--radius-stock);background:var(--color-card);overflow:hidden}
+.sea{position:relative;width:100%;aspect-ratio:16/6;max-height:40vh;border-radius:var(--radius-stock);background:var(--color-card);overflow:hidden}
 .sea canvas{position:absolute;inset:0;width:100%;height:100%}
 .ant{position:absolute;left:0;top:0;font-size:clamp(34px,6vw,56px);line-height:1;translate:-50% -84%;will-change:left,top;pointer-events:none}
 .ant.hide{opacity:0}
@@ -147,7 +153,7 @@ td.num,th.num{text-align:right}
 .cite a{color:var(--color-blue)}
 @media (pointer:coarse){.btn,.seg button,.tab,select,input{min-height:44px}}
 @media (min-width:560px){.keys{grid-template-columns:1.4fr 1fr 1fr}.k-ok{grid-column:auto}}
-@media (min-width:980px){.prac{grid-template-columns:minmax(0,1.45fr) minmax(20rem,1fr)}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 
@@ -197,7 +203,7 @@ function tutPages(c){const z=c.sound==="z", t=z?"zzz":"sss", n=z?"z":"s";
   {num:4,h:`Step 4: ‘${t[0].toUpperCase()+t.slice(1)}’ sounds`,kid:[`For a clear ‘${t}’ the hill is far to the right.`],model:"clear",cue:`Model your own ‘${t}’ after this so they hear it.`},
   {h:`Step 4: ‘${t[0].toUpperCase()+t.slice(1)}’. Now you try`,kid:[`Say a long ‘${t}’.`,"Where does your hill sit?"],live:1,model:"clear",cue:"No judging yet. Just notice where the hill is."},
   {num:5,h:`Step 5: Slushy or clear ${n}`,kid:[`A slushy ${n} lets air out the sides. Its hill slides to the middle.`,`A clear ${n} keeps the hill on the right. Switch the waves to compare.`],toggle:["slushy","clear"],cue:`Model a slushy ${n} and a clear ${n} yourself with the mic on after this page.`},
-  {h:"Step 5: The ant and the green",kid:["The ant sits on top of the hill.",`Green is where a clear ${n} lands.`],model:"clear",ant:1,zone:1,cue:`Set the green zone now: tap “Set from my /${n}/” in Live sound and hold your best one.`},
+  {h:"Step 5: The ant and the green",kid:["The ant sits on top of the hill.",`Green is where a clear ${n} lands.`],model:"clear",ant:1,zone:1,cue:`Set the green zone now: open “Mic and live sound”, tap “Set from my /${n}/” and hold your best one.`},
   {h:"Step 5: Now you try",kid:["Can you get the ant into the green?"],live:1,ant:1,zone:1,cue:"Later, reset the zone from the child’s best one."},
   {h:"All done!",kid:["You can pause the wave, or keep a picture of it to compare.","Next: Free play, or start a Quest."],live:1,ant:1,zone:1,end:1,cue:"Free play has no scoring. A Quest counts tries and moves through the levels."}
  ];}
@@ -208,7 +214,8 @@ const SCALE={lo:1500,hi:10500};
 const LS="aotw-clients", LSD="aotw-draft", LSA="aotw-active";
 const S={clients:{},active:null,tab:"practice",mode:"learn",learnStep:0,adding:false,confirmDel:false,
   mic:{on:false,err:"",ac:null,an:null,stream:null,buf:null},frame:{fric:false,m1:0,m3:0,db:-120,m1s:0},
-  tryFrames:[],hold:0,bestHold:0,draft:null,blockEnd:null,cal:null,localOk:true,quiz:null,pos:0,fbShow:true,questOn:false,order:[],tutT:false,paused:false,ghost:null};
+  tryFrames:[],hold:0,bestHold:0,draft:null,blockEnd:null,cal:null,localOk:true,quiz:null,pos:0,fbShow:true,questOn:false,order:[],tutT:false,paused:false,ghost:null,liveOpen:false,thr:16-(+(lsGet0('aotw-sens'))||9)};
+function lsGet0(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 const $app=document.getElementById("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);};
@@ -236,7 +243,7 @@ async function micStart(){
     const AC=window.AudioContext||window.webkitAudioContext; m.ac=new AC();
     m.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
     if(m.ac.state!=="running"){try{await m.ac.resume();}catch(e){}}
-    const src=m.ac.createMediaStreamSource(m.stream); m.an=m.ac.createAnalyser(); m.an.fftSize=2048; m.an.smoothingTimeConstant=0;
+    const src=m.ac.createMediaStreamSource(m.stream); m.an=m.ac.createAnalyser(); m.an.fftSize=2048; m.an.smoothingTimeConstant=.8;
     src.connect(m.an); m.buf=new Float32Array(m.an.frequencyBinCount); m.on=true; S.noise=null; S.noiseN=0;
     render();
   }catch(e){
@@ -249,18 +256,18 @@ function analyse(){
   const m=S.mic, an=m.an, buf=m.buf; an.getFloatFrequencyData(buf);
   const binHz=m.ac.sampleRate/an.fftSize, nyq=m.ac.sampleRate/2;
   const lo=1000, hi=Math.min(11000,nyq-200), i0=Math.ceil(lo/binHz), i1=Math.floor(hi/binHz), i3=Math.ceil(3000/binHz);
-  let P=0,PF=0,Phf=0;
-  for(let i=2;i<=i1;i++){const p=Math.pow(10,buf[i]/10); if(i>=i0){P+=p;PF+=p*i*binHz; if(i>=i3)Phf+=p;}}
+  let P=0,PF=0,Phf=0,Plow=0; const iL0=Math.ceil(300/binHz), iL1=Math.floor(1500/binHz), iH=Math.ceil(2500/binHz);
+  for(let i=2;i<=i1;i++){const p=Math.pow(10,buf[i]/10); if(i>=iL0&&i<=iL1)Plow+=p; if(i>=iH)Phf+=p; if(i>=i0){P+=p;PF+=p*i*binHz;}}
   const db=10*Math.log10(P+1e-20);
   if(!(P>0)) return {fric:false,db:-120,m1:0,m3:0,spec:buf,binHz};
   const m1=PF/P; let v=0,sk=0;
   for(let i=i0;i<=i1;i++){const p=Math.pow(10,buf[i]/10),d=i*binHz-m1; v+=p*d*d; sk+=p*d*d*d;}
   v/=P; const sd=Math.sqrt(v), m3=sd>0?(sk/P)/(sd*sd*sd):0;
   if(S.noise==null||S.noiseN<20){S.noise=S.noise==null?db:Math.min(S.noise,db)*.5+db*.5;S.noiseN=(S.noiseN||0)+1;}
-  const hfRatio=Phf/(P+1e-20);
-  const fric=db>Math.max(S.noise+9,-95)&&hfRatio>0.3;
+  const hfRatio=Phf/(Phf+Plow+1e-20);
+  const heard=db>S.noise+S.thr, fric=heard&&hfRatio>0.5;
   if(db<S.noise+6) S.noise=S.noise*.97+db*.03;
-  return {fric,db,m1,m3,spec:buf,binHz};
+  return {fric,heard,db,m1,m3,spec:buf,binHz};
 }
 let lastT=0;
 function tick(t){
@@ -286,7 +293,7 @@ function trySummary(){const fr=S.tryFrames;return {m1:Math.round(median(fr.map(x
 function resetTry(){S.tryFrames=[];S.hold=0;S.bestHold=0;}
 
 /* ---------- calibration ---------- */
-function startCal(src){ if(!S.mic.on){toast("Start the microphone first");return;} S.cal={src,t0:performance.now(),frames:[]}; toast(src==="you"?"Hold your best “sss” now…":"Child holds their best “sss” now…"); render(); }
+function startCal(src){ if(!S.mic.on){toast("Start the microphone first");return;} S.liveOpen=true; S.cal={src,t0:performance.now(),frames:[]}; toast(src==="you"?"Hold your best “sss” now…":"Child holds their best “sss” now…"); render(); }
 function finishCal(){
   const c=cur(), cal=S.cal; S.cal=null;
   if(!c||cal.frames.length<15){toast("Didn’t hear a long enough hiss. Try again, a bit closer to the mic.");render();return;}
@@ -347,12 +354,13 @@ function paint(f,t,dt){
     g.fillStyle=COL["--tint-mint"]; g.fillRect(fx(z.lo,w),0,fx(z.hi,w)-fx(z.lo,w),h);
     g.fillStyle=COL["--color-muted"]; g.font=`${11*d}px Quicksand, sans-serif`;
     [2000,4000,6000,8000,10000].forEach(v=>{g.fillRect(fx(v,w),h-6*d,1*d,6*d); g.fillText((v/1000)+"k",fx(v,w)+3*d,h-8*d);});
-    g.beginPath(); for(let x=0;x<w;x+=2*d){const fr=SCALE.lo+x/w*(SCALE.hi-SCALE.lo); const i=Math.round(fr/f.binHz); const v=f.spec[i]; const y=h-Math.max(0,Math.min(1,(v+110)/80))*(h-14*d)-14*d; x?g.lineTo(x,y):g.moveTo(x,y);}
+    const hb=Math.max(1,Math.round(250/f.binHz)); g.lineJoin="round"; g.beginPath(); for(let x=0;x<w;x+=3*d){const fr=SCALE.lo+x/w*(SCALE.hi-SCALE.lo); const i=Math.round(fr/f.binHz); let v=0,n=0; for(let j=-hb;j<=hb;j++){const q=f.spec[i+j]; if(q>-200){v+=q;n++;}} v=n?v/n:-200; const y=h-Math.max(0,Math.min(1,(v+110)/80))*(h-14*d)-14*d; x?g.lineTo(x,y):g.moveTo(x,y);}
     g.strokeStyle=COL["--color-blue"]; g.lineWidth=2*d; g.stroke();
     if(f.fric){g.strokeStyle=COL["--color-ink"]; g.setLineDash([5*d,4*d]); g.beginPath(); g.moveTo(fx(f.m1,w),0); g.lineTo(fx(f.m1,w),h); g.stroke(); g.setLineDash([]);}
     const a=document.getElementById("nM1"), b=document.getElementById("nM3"), tr=document.getElementById("nTry");
     if(a) a.textContent=f.fric?khz(f.m1):"–"; if(b) b.textContent=f.fric?f.m3.toFixed(2):"–";
     if(tr){const ts=trySummary(); tr.textContent=ts.n>5?khz(ts.m1):"–";}
+    const stEl=document.getElementById("nState"); if(stEl){const k=f.fric?"Hearing a hiss":f.heard?"Hearing sound, not a hiss":"Quiet"; if(stEl.textContent!==k) stEl.textContent=k;}
   }
 }
 
@@ -449,10 +457,12 @@ function adultPanel(c){
   const learn=tp?`<div class="callout c-pear"><b>Your cue</b><p>${esc(tp.cue)}</p></div>`:"";
   const quest=S.mode==="quest"&&!S.questOn?questSetup(c):"";
   return `<section class="adult" aria-label="Your panel">${keys}${learn}${quest}
-   <div class="card stack"><div class="row between"><h3>Live sound</h3><span class="hint">blue line: spectrum, dashed: centre</span></div>
+   <details class="card" id="liveBox" ${S.liveOpen?"open":""}><summary><span style="flex:1">Mic and live sound</span><span class="pill" id="nState">Quiet</span></summary><div class="stack">
     <div class="spec"><canvas id="specC" aria-hidden="true"></canvas></div>
     <div class="nums"><div class="n"><b id="nM1">–</b><span>centre (M1) now</span></div><div class="n"><b id="nM3">–</b><span>skew (M3) now</span></div><div class="n"><b id="nTry">–</b><span>this try</span></div></div>
-    <p class="hint">${zoneTxt}</p><div class="row"><button class="btn sm" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set from my /${c.sound}/</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set from child’s best</button></div></div></section>`;
+    <label class="f" for="sens">Mic sensitivity<span class="row" style="flex-wrap:nowrap"><span class="hint">low</span><input type="range" id="sens" data-in="sens" min="2" max="14" step="1" value="${16-S.thr}" style="flex:1;min-width:0"><span class="hint">high</span></span></label>
+    <p class="hint">Blue line is the sound, dashed line its centre. If a hiss shows as “Quiet”, slide sensitivity up.</p>
+    <p class="hint">${zoneTxt}</p><div class="row"><button class="btn sm" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set from my /${c.sound}/</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set from child’s best</button></div></div></details></section>`;
 }
 function questSetup(c){
   const L=levelsOf(c), lv=c.level||1, st=setupOf(c), words=lv===3||lv===4;
@@ -579,12 +589,13 @@ $app.addEventListener("change",e=>{
   if(k==="sound"){c.sound=t.value;c.zone=null;c.level=1;saveAll();render();return;}
   if(k==="zlo"||k==="zhi"){const v=parseInt(t.value,10);if(isNaN(v))return;const z=Object.assign({},zoneOf(c),c.zone||{});z[k==="zlo"?"lo":"hi"]=Math.max(1500,Math.min(11000,v));if(z.lo>=z.hi){toast("“From” needs to be lower than “to”");render();return;}z.src=z.src||"you";z.date=today();c.zone=z;saveAll();render();return;}
 });
-$app.addEventListener("input",e=>{const t=e.target,c=cur(); if(t.dataset.in==="code"&&t.value.trim()){c.code=t.value.trim();clearTimeout(S.saveT);S.saveT=setTimeout(saveAll,600);}});
+$app.addEventListener("input",e=>{const t=e.target,c=cur(); if(t.dataset.in==="sens"){S.thr=16-(+t.value);try{localStorage.setItem("aotw-sens",t.value);}catch(err){} return;} if(t.dataset.in==="code"&&t.value.trim()){c.code=t.value.trim();clearTimeout(S.saveT);S.saveT=setTimeout(saveAll,600);}});
 $app.addEventListener("submit",e=>{e.preventDefault(); if(e.target.dataset.form!=="add")return;
   const code=document.getElementById("newCode").value.trim(); if(!code)return;
   const c={id:uid(),code,sound:document.getElementById("newSound").value,zone:null,level:1,sessions:[],created:Date.now()};
   S.clients[c.id]=c; S.adding=false; setActive(c.id); S.mode="learn"; S.learnStep=0; S.tab="practice"; saveAll(); document.activeElement&&document.activeElement.blur(); render(); toast("Client added. Start with Learn.");});
 window.addEventListener("resize",()=>{wave=null;});
+$app.addEventListener("toggle",e=>{if(e.target.id==="liveBox")S.liveOpen=e.target.open;},true);
 
 /* ---------- boot ---------- */
 try{const st=JSON.parse(localStorage.getItem(LS)||"{}")||{};Object.values(st).forEach(x=>{if(x&&x.id)S.clients[x.id]=x;});}catch(e){S.localOk=false;}
