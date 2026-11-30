@@ -206,7 +206,7 @@ const RES={ok:"Great",mid:"Okay",no:"Needs work"};
 const resLabel=r=>RES[r]||({L:"Needs work (lateral)",P:"Needs work (palatal)",O:"Needs work (other)"}[r])||r;
 const pts=r=>r==="ok"?1:r==="mid"?.5:0;
 /* model waves for the tutorial: hills as [centre Hz, height, width Hz] */
-const MODELS={ahh:{name:"‘ahh’",hills:[[1000,1,550],[2800,.4,450]]},shh:{name:"‘shh’",hills:[[3300,1,900],[5600,.4,1300]]},clear:{name:"clear",hills:[[8800,1,1700]]},slushy:{name:"slushy",hills:[[3700,1,1100],[6200,.4,1500]]}};
+const MODELS={ahh:{name:"‘ahh’",hills:[[1000,1,550],[2800,.4,450]]},shh:{name:"‘shh’",hills:[[3700,1,900],[5600,.55,1300]]},clear:{name:"clear",hills:[[8300,1,1500]]},slushy:{name:"slushy",hills:[[4200,.85,1400],[6800,.7,1800]]}};
 let CM={}; try{CM=JSON.parse(localStorage.getItem("aotw-models")||"{}")||{};}catch(e){}
 function modelPeak(key){const a=CM[key]; if(!a) return MODELS[key].hills[0][0]; let b=0; for(let k=1;k<a.length;k++) if(a[k]>a[b]) b=k; return SCALE.lo+b/(a.length-1)*(SCALE.hi-SCALE.lo);}
 function modelY(key,fr){const a=CM[key]; if(a){const u=Math.max(0,Math.min(a.length-1.001,(fr-SCALE.lo)/(SCALE.hi-SCALE.lo)*(a.length-1))), k=Math.floor(u); return a[k]+(a[k+1]-a[k])*(u-k);}
@@ -220,7 +220,7 @@ function tutPages(c){const z=c.sound==="z", t=z?"zzz":"sss", n=z?"z":"s";
   {h:"Step 2: ‘Ahh’. Now you try",kid:["Say ‘ahh’. Where is your biggest hill?","Taller or shorter doesn’t matter. Just look at left and right."],live:1,model:"ahh",cue:"The line is the model. Their wave only needs its hill in the same place."},
   {num:3,h:"Step 3: ‘Shh’ sounds",kid:["Different sounds make hills in different places.","For ‘shh’ the biggest hill moves to the middle. Switch the waves to compare."],toggle:["shh","ahh"],cue:"Switch back and forth. Ask which hill is further right."},
   {h:"Step 3: ‘Shh’. Now you try",kid:["Say a long ‘shh’.","Is your biggest hill in the middle?"],live:1,model:"shh",cue:"Quiet finger on lips helps keep it long."},
-  {num:4,h:`Step 4: ‘${t[0].toUpperCase()+t.slice(1)}’ sounds`,kid:[`For a clear ‘${t}’ the biggest hill is far to the right.`],model:"clear",cue:`Model your own ‘${t}’ after this so they hear it.`},
+  {num:4,h:`Step 4: ‘${t[0].toUpperCase()+t.slice(1)}’ sounds`,kid:[`For a clear ‘${t}’ the biggest hill is far to the right.`,"The left side stays nearly flat."],model:"clear",cue:`Model your own ‘${t}’ after this so they hear it.`},
   {h:`Step 4: ‘${t[0].toUpperCase()+t.slice(1)}’. Now you try`,kid:[`Say a long ‘${t}’.`,"Where does your biggest hill sit?"],live:1,model:"clear",cue:"No judging yet. Just notice where the hill is."},
   {num:5,h:`Step 5: Slushy or clear ${n}`,kid:[`A slushy ${n} lets air out the sides. Its biggest hill slides to the middle.`,`A clear ${n} keeps the biggest hill on the right. Switch the waves to compare.`],toggle:["slushy","clear"],cue:`Model a slushy ${n} and a clear ${n} yourself with the mic on after this page.`},
   {h:"Step 5: The ant and the green",kid:["The ant walks to where your hills are biggest.",`Green is where a clear ${n} lands.`],model:"clear",ant:1,zone:1,cue:`On the next page you set where green starts, from your own ${n}.`},
@@ -306,6 +306,11 @@ function tick(t){
   }
   S.frame=f;
   paint(f,t,dt);
+  if(S.rec){ const R=S.rec;
+    if(f.heard&&wave){let mx=0; for(let k=0;k<wave.length;k++) if(wave[k]>mx) mx=wave[k]; if(mx>.2){for(let k=0;k<wave.length;k++) R.acc[k]+=wave[k]/mx; R.n++;}}
+    if(R.n>=90){let mx=0; R.acc.forEach(v=>{if(v>mx)mx=v;}); CM[R.k]=Array.from(R.acc,v=>+(v/mx).toFixed(3)); lsSet("aotw-models",CM); S.rec=null; toast("Red line set from your sound"); render();}
+    else if(t-R.t0>7000){S.rec=null; toast("Didn’t hear enough. Hold the sound a bit longer, closer to the mic."); render();}
+  }
   requestAnimationFrame(tick);
 }
 function median(a){if(!a.length)return 0;const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)];}
@@ -454,7 +459,7 @@ function kidPanel(c){
   if(S.mode==="learn"){
     const P=tutPages(c), i=Math.min(S.learnStep,P.length-1), tp=P[i]; const mk=tp.toggle?tp.toggle[S.tutT?1:0]:null; const key=mk||tp.model;
     const nm=k=>k==="clear"||k==="slushy"?`${MODELS[k].name} ${c.sound}`:MODELS[k].name;
-    const extra=`${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live&&tp.zone&&!tp.end?`<button class="btn sm primary" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set green from my ${c.sound}</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set green from child’s best</button>`:""}${S.mic.on&&key?`<button class="btn sm" type="button" data-act="${CM[key]?"modelReset":"modelSet"}" data-k="${key}">${CM[key]?"Reset red line":"Use my wave as the red line"}</button><span class="hint">Red line: ${esc(nm(key))}</span>`:""}`;
+    const extra=`${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live&&tp.zone&&!tp.end?`<button class="btn sm primary" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set green from my ${c.sound}</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set green from child’s best</button>`:""}${S.mic.on&&key?`<button class="btn sm ${CM[key]?"":"primary"}" type="button" data-act="modelRec" data-k="${key}" ${S.rec?"disabled":""}>${S.rec?"Listening… keep going":`Record my ${esc(nm(key))} as the red line`}</button>${CM[key]?`<button class="btn sm ghost" type="button" data-act="modelReset" data-k="${key}">Reset</button>`:""}<span class="hint">Red line: ${esc(nm(key))}</span>`:""}`;
     return `<section class="kidp" aria-label="Tutorial"><div class="inst"><div class="lead"><span class="hint">${esc(tp.h)}</span>${tp.kid.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
       <span class="row"><button class="btn" type="button" data-act="learnPrev" ${i?"":"disabled"}>Back</button>${tp.end?`<button class="btn" type="button" data-act="mode" data-m="quest">Quest</button><button class="btn primary" type="button" data-act="mode" data-m="free">Free play</button>`:`<button class="btn primary" type="button" data-act="learnNext">Next</button>`}</span></div>
      <ol class="prog" aria-label="Tutorial pages">${P.map((q,k)=>`<li><button type="button" class="${k<i?"past":""}" data-act="learnGo" data-i="${k}" aria-current="${k===i?"step":"false"}" title="${esc(q.h)}"><span class="vh">${k+1}. ${esc(q.h)}</span></button></li>`).join("")}</ol>
@@ -530,7 +535,7 @@ function clientTab(c){
    <p class="hint">Phone and laptop mics differ in the high frequencies, so set the zone with the same device you practise on.</p></section>
    <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
 }
-function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 20. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
+function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 21. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
 
 /* ---------- actions ---------- */
 function setActive(id){S.active=id;S.confirmDel=false;S.blockEnd=null;S.pos=0;S.quiz=null;lsSet(LSA,id);loadDraft();S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0));}
@@ -587,6 +592,7 @@ $app.addEventListener("click",e=>{
     case "questStart": S.questOn=true; S.draft=newDraft(); keepDraft(); S.block=1; S.blockEnd=null; S.pos=0; buildOrder(c); nextFb(c); resetTry(); render(); break;
     case "questSetup": S.questOn=false; render(); break;
     case "setup": {const k=b.dataset.k, v=b.dataset.v; c.setup=setupOf(c); c.setup[k]=k==="n"?+v:k==="wave"?v:v==="true"; saveAll(); render(); break;}
+    case "modelRec": if(!S.mic.on){toast("Start the microphone first");break;} S.rec={k:b.dataset.k,t0:performance.now(),acc:new Float32Array(72),n:0}; S.paused=false; toast("Hold the sound for 2 seconds"); render(); break;
     case "modelSet": if(wave){let mx=0; wave.forEach(v=>{if(v>mx)mx=v;}); if(mx<.15){toast("Make the sound, pause the wave, then tap this");break;} CM[b.dataset.k]=Array.from(wave,v=>+Math.min(1,v/mx).toFixed(3)); lsSet("aotw-models",CM); toast("Red line set from your wave");} render(); break;
     case "modelReset": delete CM[b.dataset.k]; lsSet("aotw-models",CM); render(); break;
     case "shareLink": {const z=zoneOf(c); const q=["s="+c.sound,"g="+z.lo,"v="+(16-S.thr)]; Object.keys(CM).forEach(k=>{if(MODELS[k]) q.push("m."+k+"="+CM[k].map(v=>Math.round(v*35).toString(36)).join(""));});
