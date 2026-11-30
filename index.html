@@ -92,6 +92,7 @@ label.f{display:grid;gap:var(--space-2xs);font-size:var(--text-sm);font-weight:7
 .stars{display:flex;justify-content:center;gap:var(--space-2xs);flex-wrap:wrap}
 .star{width:clamp(22px,4vw,34px);height:clamp(22px,4vw,34px);fill:var(--color-card);stroke:var(--color-accent-deep);stroke-width:1.5;stroke-linejoin:round}
 .star.on{fill:var(--color-accent)}
+.star.mid{fill:var(--tint-pear)}
 .star.miss{fill:var(--color-paper-3);stroke:var(--color-edge)}
 .adult{display:grid;gap:var(--space-sm)}
 .spec{position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--radius-input);background:var(--color-paper-2);overflow:hidden}
@@ -104,7 +105,7 @@ label.f{display:grid;gap:var(--space-2xs);font-size:var(--text-sm);font-weight:7
 .key{--face:var(--color-paper-3);--side:var(--color-edge);min-height:60px;border:0;border-radius:var(--radius-stock);background:var(--face);color:var(--color-accent-ink);font-weight:700;font-size:var(--text-md);box-shadow:0 5px 0 0 var(--side);transition:translate var(--dur-micro) var(--ease-snap),box-shadow var(--dur-micro) var(--ease-snap)}
 .key:active{translate:0 4px;box-shadow:0 1px 0 0 var(--side)}
 .k-ok{--face:var(--color-mint);--side:var(--color-mint-deep);grid-column:1/-1;font-size:var(--text-lg)}
-.k-L{--face:var(--color-sand);--side:var(--color-sand-deep)}.k-P{--face:var(--color-coral);--side:var(--color-coral-deep)}.k-O{--face:var(--color-slate);--side:var(--color-slate-deep)}
+.k-mid{--face:var(--color-sand);--side:var(--color-sand-deep)}.k-no{--face:var(--color-slate);--side:var(--color-slate-deep)}
 .path{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:var(--space-xs)}
 .pstep{display:grid;align-content:start;gap:var(--space-2xs);width:100%;height:100%;padding:var(--space-xs) var(--space-sm);border:0;border-radius:var(--radius-stock);background:var(--color-card);box-shadow:inset 0 0 0 2px var(--color-rule);text-align:left;color:var(--color-ink)}
 .pstep b{font-size:var(--text-sm);line-height:1.2}.pstep span{font-size:var(--text-xs);color:var(--color-muted);font-weight:600}
@@ -116,6 +117,18 @@ label.f{display:grid;gap:var(--space-2xs);font-size:var(--text-sm);font-weight:7
 .learn{display:grid;gap:var(--space-sm)}
 .learn ol{margin:0;padding-left:var(--space-lg);display:grid;gap:var(--space-xs)}
 .learn li.now{font-weight:700}
+.tut{display:grid;gap:var(--space-xs);min-height:7.5em;align-content:start}
+.tut h2{font-size:var(--text-lg)}
+.tut p{font-size:clamp(1.05rem,2.4vw,1.35rem);font-weight:600;line-height:1.35}
+.tutnav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);flex-wrap:wrap}
+.dots{display:flex;align-items:center;gap:var(--space-2xs);flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.dot{width:10px;height:10px;border-radius:var(--radius-pill);background:var(--color-card);box-shadow:inset 0 0 0 2px var(--color-sea)}
+.dot.n{width:26px;height:26px;display:grid;place-items:center;font-size:var(--text-xs);font-weight:700;color:var(--color-ink-2)}
+.dot.past{background:var(--color-sea-soft)}
+.dot.now{background:var(--color-ink);box-shadow:none;color:var(--color-paper)}
+.seabtns{display:flex;flex-wrap:wrap;gap:var(--space-xs);justify-content:center}
+.opts{display:grid;gap:var(--space-sm);grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+.opt{display:grid;gap:var(--space-2xs);align-content:start}
 .start{display:grid;gap:var(--space-sm);justify-items:start}
 .tblwrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
@@ -133,7 +146,7 @@ td.num,th.num{text-align:right}
 .cite{margin-top:var(--space-xl);padding-top:var(--space-sm);border-top:1px solid var(--color-rule);font-size:var(--text-xs);color:var(--color-muted);max-width:90ch}
 .cite a{color:var(--color-blue)}
 @media (pointer:coarse){.btn,.seg button,.tab,select,input{min-height:44px}}
-@media (min-width:560px){.keys{grid-template-columns:1.5fr repeat(3,minmax(0,1fr))}.k-ok{grid-column:auto}}
+@media (min-width:560px){.keys{grid-template-columns:1.4fr 1fr 1fr}.k-ok{grid-column:auto}}
 @media (min-width:980px){.prac{grid-template-columns:minmax(0,1.45fr) minmax(20rem,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -166,7 +179,28 @@ const LEVELS={
 };
 const PIC={sun:"☀️",soap:"🧼",sock:"🧦",seal:"🦭",sand:"🏖️",seed:"🌱",sail:"⛵",soup:"🍲",sea:"🌊",bus:"🚌",mouse:"🐭",horse:"🐴",kiss:"💋",ice:"🧊",rice:"🍚",goose:"🪿",nurse:"🧑‍⚕️",face:"🙂",dress:"👗",zoo:"🦁",zebra:"🦓",zip:"🤐",zero:"0️⃣",zoom:"🔍",bees:"🐝",peas:"🫛",keys:"🔑",knees:"🦵",toes:"🦶",nose:"👃",rose:"🌹",cows:"🐄",eyes:"👀",bows:"🎀",saw:"🪚",sit:"🪑"};
 function picFor(w){const ws=String(w).toLowerCase().split(/\s+/);for(let k=ws.length-1;k>=0;k--){if(PIC[ws[k]])return PIC[ws[k]];}return "";}
-const RES={ok:"Correct",L:"Lateral",P:"Palatal",O:"Other"};
+const RES={ok:"Great",mid:"Okay",no:"Needs work"};
+const resLabel=r=>RES[r]||({L:"Needs work (lateral)",P:"Needs work (palatal)",O:"Needs work (other)"}[r])||r;
+const pts=r=>r==="ok"?1:r==="mid"?.5:0;
+/* model waves for the tutorial: hills as [centre Hz, height, width Hz] */
+const MODELS={ahh:{name:"‘ahh’",hills:[[1500,1,800]]},shh:{name:"‘shh’",hills:[[3300,1,900],[5600,.4,1300]]},clear:{name:"clear",hills:[[7200,1,1500]]},slushy:{name:"slushy",hills:[[3700,1,1100],[6200,.4,1500]]}};
+function modelY(key,fr){let y=0;MODELS[key].hills.forEach(([c,a,wd])=>{const d=(fr-c)/wd;y=Math.max(y,a*Math.exp(-d*d));});return y;}
+function tutPages(c){const z=c.sound==="z", t=z?"zzz":"sss", n=z?"z":"s";
+ return [
+  {h:"Mic check",kid:["A plug-in mic works best. Earbuds with a mic are fine.","Sit about a hand away from it."],live:1,cue:"Start the microphone. Check the wave lifts when you talk."},
+  {num:1,h:"Step 1: The wave",kid:["The wave is a picture of your sound.","Talk into the mic. See the wave move?"],live:1,cue:"Let them play: talk, hum, whisper, clap."},
+  {h:"Step 1: The wave. Hills",kid:["Sounds make hills in the wave.","We watch where the hill sits: left, middle or right."],live:1,cue:"Point to a hill. Ask: left, middle or right?"},
+  {num:2,h:"Step 2: ‘Ahh’ sounds",kid:["Here is my wave for ‘ahh’.","The hill is all the way to the left."],model:"ahh",cue:"Trace the hill with your finger."},
+  {h:"Step 2: ‘Ahh’. Now you try",kid:["Say ‘ahh’. Where is your hill?","Taller or shorter doesn’t matter. Just look at left and right."],live:1,model:"ahh",cue:"The line is the model. Their wave only needs its hill in the same place."},
+  {num:3,h:"Step 3: ‘Shh’ sounds",kid:["Different sounds make hills in different places.","For ‘shh’ the hill moves to the middle. Switch the waves to compare."],toggle:["shh","ahh"],cue:"Switch back and forth. Ask which hill is further right."},
+  {h:"Step 3: ‘Shh’. Now you try",kid:["Say a long ‘shh’.","Is your hill in the middle?"],live:1,model:"shh",cue:"Quiet finger on lips helps keep it long."},
+  {num:4,h:`Step 4: ‘${t[0].toUpperCase()+t.slice(1)}’ sounds`,kid:[`For a clear ‘${t}’ the hill is far to the right.`],model:"clear",cue:`Model your own ‘${t}’ after this so they hear it.`},
+  {h:`Step 4: ‘${t[0].toUpperCase()+t.slice(1)}’. Now you try`,kid:[`Say a long ‘${t}’.`,"Where does your hill sit?"],live:1,model:"clear",cue:"No judging yet. Just notice where the hill is."},
+  {num:5,h:`Step 5: Slushy or clear ${n}`,kid:[`A slushy ${n} lets air out the sides. Its hill slides to the middle.`,`A clear ${n} keeps the hill on the right. Switch the waves to compare.`],toggle:["slushy","clear"],cue:`Model a slushy ${n} and a clear ${n} yourself with the mic on after this page.`},
+  {h:"Step 5: The ant and the green",kid:["The ant sits on top of the hill.",`Green is where a clear ${n} lands.`],model:"clear",ant:1,zone:1,cue:`Set the green zone now: tap “Set from my /${n}/” in Live sound and hold your best one.`},
+  {h:"Step 5: Now you try",kid:["Can you get the ant into the green?"],live:1,ant:1,zone:1,cue:"Later, reset the zone from the child’s best one."},
+  {h:"All done!",kid:["You can pause the wave, or keep a picture of it to compare.","Next: Free play, or start a Quest."],live:1,ant:1,zone:1,end:1,cue:"Free play has no scoring. A Quest counts tries and moves through the levels."}
+ ];}
 const DEFAULT_ZONE={s:{lo:5000,hi:9500},z:{lo:4500,hi:9000}};
 const SCALE={lo:1500,hi:10500};
 
@@ -174,7 +208,7 @@ const SCALE={lo:1500,hi:10500};
 const LS="aotw-clients", LSD="aotw-draft", LSA="aotw-active";
 const S={clients:{},active:null,tab:"practice",mode:"learn",learnStep:0,adding:false,confirmDel:false,
   mic:{on:false,err:"",ac:null,an:null,stream:null,buf:null},frame:{fric:false,m1:0,m3:0,db:-120,m1s:0},
-  tryFrames:[],hold:0,bestHold:0,draft:null,blockEnd:null,cal:null,localOk:true,quiz:null,pos:0,fbShow:true};
+  tryFrames:[],hold:0,bestHold:0,draft:null,blockEnd:null,cal:null,localOk:true,quiz:null,pos:0,fbShow:true,questOn:false,order:[],tutT:false,paused:false,ghost:null};
 const $app=document.getElementById("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);};
@@ -191,6 +225,8 @@ function newDraft(){return {date:today(),trials:[],notes:"",levelStart:(cur()||{
 function loadDraft(){const d=lsGet(LSD+"-"+S.active);S.draft=d&&d.trials?d:newDraft();}
 function zoneOf(c){return c&&c.zone?c.zone:DEFAULT_ZONE[(c&&c.sound)||"s"];}
 function levelsOf(c){return LEVELS[(c&&c.sound)||"s"];}
+function setupOf(c){return Object.assign({n:10,carrier:false,random:false,wave:"auto"},c&&c.setup||{});}
+function buildOrder(c){const L=levelsOf(c)[(c.level||1)-1], st=setupOf(c); let idx=L.items.map((_,i)=>i); if(st.random) idx.sort(()=>Math.random()-.5); const o=[]; while(o.length<st.n) o.push(...idx); S.order=o.slice(0,st.n);}
 
 /* ---------- audio: spectral moments, as Praat computes them for a fricative slice ---------- */
 async function micStart(){
@@ -260,44 +296,50 @@ function finishCal(){
 
 /* ---------- drawing (direct to canvas each frame) ---------- */
 let COL={};
-function readCols(){const cs=getComputedStyle(document.documentElement);["--color-sea","--color-sea-soft","--color-mint","--color-mint-deep","--color-ink","--color-muted","--color-rule","--color-blue","--tint-mint","--color-coral"].forEach(k=>COL[k]=cs.getPropertyValue(k).trim());}
+function readCols(){const cs=getComputedStyle(document.documentElement);["--color-sea","--color-sea-soft","--color-mint","--color-mint-deep","--color-ink","--color-muted","--color-rule","--color-blue","--tint-mint","--color-coral","--color-coral-deep"].forEach(k=>COL[k]=cs.getPropertyValue(k).trim());}
 function fitCanvas(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}return {w,h,d};}
 const fx=(f,w)=>(f-SCALE.lo)/(SCALE.hi-SCALE.lo)*w;
 let wave=null;
-const sea={x:.06,a:0,ph:0,key:"",keyT:0,shown:""};
+const sea={x:.06,ph:0,top:null};
 const calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+function tutNow(c){if(S.mode!=="learn")return null;const P=tutPages(c);return P[Math.min(S.learnStep,P.length-1)];}
 function paint(f,t,dt){
   const c=cur(); if(!c) return; const z=zoneOf(c);
   const kid=document.getElementById("seaC"), ant=document.getElementById("ant");
   if(kid){
+    const tp=tutNow(c), live=!tp||tp.live, mk=tp&&(tp.toggle?tp.toggle[S.tutT?1:0]:tp.model), showZone=!tp||tp.zone, showAnt=!tp||tp.ant;
     const {w,h,d}=fitCanvas(kid); const g=kid.getContext("2d"); g.clearRect(0,0,w,h);
-    // the ant glides slowly towards where the sound sits; the sea is one slow swell, never the raw spectrum
-    if(f.fric&&f.m1s){const tx=(Math.max(SCALE.lo,Math.min(SCALE.hi,f.m1s))-SCALE.lo)/(SCALE.hi-SCALE.lo); sea.x+=(tx-sea.x)*(1-Math.exp(-dt/320));}
-    sea.a+=((f.on?1:0)-sea.a)*(1-Math.exp(-dt/600)); if(!calm) sea.ph+=dt*.0011;
-    const inZone=f.on&&f.m1s>=z.lo&&f.m1s<=z.hi;
-    g.fillStyle=COL["--tint-mint"]; g.fillRect(fx(z.lo,w),0,fx(z.hi,w)-fx(z.lo,w),h);
-    if(inZone){g.globalAlpha=.45; g.fillStyle=COL["--color-mint"]; g.fillRect(fx(z.lo,w),0,fx(z.hi,w)-fx(z.lo,w),h); g.globalAlpha=1;}
-    g.strokeStyle=COL["--color-mint-deep"]; g.lineWidth=3*d; g.setLineDash([8*d,6*d]); [z.lo,z.hi].forEach(v=>{g.beginPath();g.moveTo(fx(v,w),0);g.lineTo(fx(v,w),h);g.stroke();}); g.setLineDash([]);
-    // the wave is the shape of the sound, smoothed across pitch and over time so it swells instead of flickering
     const N=72; if(!wave||wave.length!==N) wave=new Float32Array(N);
-    const loud=f.spec&&f.db>(S.noise==null?-200:S.noise)+6; let top=-200; const raw=new Float32Array(N);
-    if(loud){const half=Math.max(2,Math.round(450/f.binHz)); for(let k=0;k<N;k++){const i=Math.round((SCALE.lo+k/(N-1)*(SCALE.hi-SCALE.lo))/f.binHz); let v=0,n=0; for(let j=-half;j<=half;j++){const q=f.spec[i+j]; if(q>-200){v+=q;n++;}} raw[k]=n?v/n:-200; if(raw[k]>top) top=raw[k];}
-      sea.top=sea.top==null?top:Math.max(top,sea.top-dt*.01);}
+    const frOf=k=>SCALE.lo+k/(N-1)*(SCALE.hi-SCALE.lo), xOf=fr=>(Math.max(SCALE.lo,Math.min(SCALE.hi,fr))-SCALE.lo)/(SCALE.hi-SCALE.lo);
     const ease=1-Math.exp(-dt/(calm?400:170));
-    for(let k=0;k<N;k++){const y=loud?Math.max(0,Math.min(1,(raw[k]-(sea.top-40))/40)):0; wave[k]+=(y-wave[k])*ease;}
+    if(!calm&&!S.paused) sea.ph+=dt*.0011;
+    let inZone=false;
+    if(!live&&mk){ // a model picture: the wave eases into the model's shape
+      for(let k=0;k<N;k++) wave[k]+=(modelY(mk,frOf(k))*.85-wave[k])*ease;
+      const pk=MODELS[mk].hills[0][0]; sea.x+=(xOf(pk)-sea.x)*ease; inZone=showZone&&pk>=z.lo&&pk<=z.hi;
+    } else if(!S.paused){ // the live sound, smoothed across pitch and over time
+      const loud=f.spec&&f.db>(S.noise==null?-200:S.noise)+6; let top=-200; const raw=new Float32Array(N);
+      if(loud){const half=Math.max(2,Math.round(450/f.binHz)); for(let k=0;k<N;k++){const i=Math.round(frOf(k)/f.binHz); let v=0,n=0; for(let j=-half;j<=half;j++){const q=f.spec[i+j]; if(q>-200){v+=q;n++;}} raw[k]=n?v/n:-200; if(raw[k]>top) top=raw[k];}
+        sea.top=sea.top==null?top:Math.max(top,sea.top-dt*.01);}
+      for(let k=0;k<N;k++){const y=loud?Math.max(0,Math.min(1,(raw[k]-(sea.top-40))/40)):0; wave[k]+=(y-wave[k])*ease;}
+      if(f.fric&&f.m1s) sea.x+=(xOf(f.m1s)-sea.x)*(1-Math.exp(-dt/320));
+      inZone=f.on&&f.m1s>=z.lo&&f.m1s<=z.hi;
+    }
+    if(showZone){
+      g.fillStyle=COL["--tint-mint"]; g.fillRect(fx(z.lo,w),0,fx(z.hi,w)-fx(z.lo,w),h);
+      if(inZone){g.globalAlpha=.45; g.fillStyle=COL["--color-mint"]; g.fillRect(fx(z.lo,w),0,fx(z.hi,w)-fx(z.lo,w),h); g.globalAlpha=1;}
+      g.strokeStyle=COL["--color-mint-deep"]; g.lineWidth=3*d; g.setLineDash([8*d,6*d]); [z.lo,z.hi].forEach(v=>{g.beginPath();g.moveTo(fx(v,w),0);g.lineTo(fx(v,w),h);g.stroke();}); g.setLineDash([]);
+    }
     const base=h*.86, amp=h*.62, rip=x=>h*.012*Math.sin(x/w*Math.PI*4.4+sea.ph);
-    const wy=x=>{const u=Math.max(0,Math.min(N-1.001,x/w*(N-1))), k=Math.floor(u), t2=u-k, e=t2*t2*(3-2*t2); return base-(wave[k]*(1-e)+wave[k+1]*e)*amp-rip(x);};
+    const curve=arr=>x=>{const u=Math.max(0,Math.min(N-1.001,x/w*(N-1))), k=Math.floor(u), q=u-k, e=q*q*(3-2*q); return base-(arr[k]*(1-e)+arr[k+1]*e)*amp-rip(x);};
+    const wy=curve(wave);
     g.beginPath(); g.moveTo(0,h); for(let x=0;x<=w;x+=4*d) g.lineTo(x,wy(x)); g.lineTo(w,wy(w)); g.lineTo(w,h); g.closePath();
     g.fillStyle=COL["--color-sea-soft"]; g.fill();
-    g.beginPath(); for(let x=0;x<=w;x+=4*d) x?g.lineTo(x,wy(x)):g.moveTo(x,wy(x)); g.lineJoin="round"; g.strokeStyle=COL["--color-sea"]; g.lineWidth=4*d; g.stroke();
-    if(ant){const ax=Math.max(.04,Math.min(.96,sea.x))*w; ant.style.left=(ax/d)+"px"; ant.style.top=(wy(ax)/d)+"px"; ant.classList.remove("hide");}
-    const msg=document.getElementById("kidmsg");
-    if(msg&&!S.blockEnd){const m=f.m1s; const say=c.sound==="z"?"buzz":"hiss";
-      const key=!S.mic.on?"off":!f.on?"wait":m<z.lo?"lo":m>z.hi?"hi":"ok";
-      if(key!==sea.key){sea.key=key;sea.keyT=t;}
-      if(sea.shown!==key&&(t-sea.keyT>350||!msg.textContent.trim())){sea.shown=key;
-        msg.textContent={off:"Start the microphone, then the ant will move",wait:S.mode==="free"||S.mode==="learn"?`Make a long ${say}`:"Your turn",lo:"A bit slushy. Make it sharper!",hi:"Very sharp! A little softer.",ok:"Yes! Hold it there!"}[key];}
-    }
+    g.lineJoin="round"; g.beginPath(); for(let x=0;x<=w;x+=4*d) x?g.lineTo(x,wy(x)):g.moveTo(x,wy(x)); g.strokeStyle=COL["--color-sea"]; g.lineWidth=4*d; g.stroke();
+    const line=(fn,col,dash)=>{g.beginPath(); for(let x=0;x<=w;x+=4*d) x?g.lineTo(x,fn(x)):g.moveTo(x,fn(x)); g.strokeStyle=col; g.lineWidth=3*d; g.setLineDash(dash); g.stroke(); g.setLineDash([]);};
+    if(live&&mk){const ma=new Float32Array(N); for(let k=0;k<N;k++) ma[k]=modelY(mk,frOf(k))*.7; line(curve(ma),COL["--color-coral-deep"],[]);}
+    if(S.ghost&&S.ghost.length===N) line(curve(S.ghost),COL["--color-ink"],[6*d,6*d]);
+    if(ant){ if(showAnt){const ax=Math.max(.04,Math.min(.96,sea.x))*w; ant.style.left=(ax/d)+"px"; ant.style.top=(wy(ax)/d)+"px"; ant.classList.remove("hide");} else ant.classList.add("hide"); }
   }
   const sp=document.getElementById("specC");
   if(sp&&f.spec){
@@ -318,7 +360,7 @@ function paint(f,t,dt){
 const star=(cls)=>`<svg class="star ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>`;
 function render(){
   const a=document.activeElement; if(a&&$app.contains(a)&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type==="text"))){S.pending=true;return;} S.pending=false;
-  $app.innerHTML=bar()+banner()+body()+cite(); readCols(); sea.shown=""; wave=null;
+  $app.innerHTML=bar()+banner()+body()+cite(); readCols();
 }
 $app.addEventListener("focusout",()=>setTimeout(()=>{if(S.pending)render();},0));
 function logo(){return `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="var(--color-sea-soft)"/><path d="M3 21c4-6 7-6 10 0s7 6 10 0 5-5 6-4" fill="none" stroke="var(--color-sea)" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="10" r="3.2" fill="var(--color-ink)"/><circle cx="12" cy="11" r="2.4" fill="var(--color-ink)"/></svg>`;}
@@ -363,57 +405,71 @@ function curItem(c){
   if(S.mode==="quiz"&&S.quiz) return S.quiz.items[S.quiz.i]||"";
   if(S.mode==="free") return c.sound==="z"?"zzz":"sss";
   if(S.mode==="learn") return c.sound==="z"?"zzz":"sss";
-  const L=levelsOf(c)[(c.level||1)-1]; return L.items[S.pos%L.items.length];
+  const lv=c.level||1, L=levelsOf(c)[lv-1], st=setupOf(c); const i=S.order.length?S.order[S.pos%S.order.length]:S.pos; const w=L.items[i%L.items.length];
+  return st.carrier&&(lv===3||lv===4)?`Say ${w} again`:w;
 }
 function showFb(c){
   if(S.mode==="quiz") return false; if(S.mode!=="quest") return true;
   return S.fbShow;
 }
 function kidPanel(c){
-  const item=curItem(c); const pic=picFor(item);
+  const item=curItem(c); const pic=picFor(item); const st=setupOf(c);
   const blockTrials=S.mode==="quest"?S.draft.trials.filter(t=>t.block===S.block):(S.mode==="quiz"&&S.quiz?S.quiz.res:[]);
-  const total=S.mode==="quest"?10:(S.mode==="quiz"&&S.quiz?S.quiz.items.length:0);
+  const total=S.mode==="quest"?st.n:(S.mode==="quiz"&&S.quiz?S.quiz.items.length:0);
   if(S.blockEnd){const b=S.blockEnd;
-    return `<section class="kidp" aria-label="Child"><div class="blockend"><p class="hint">${b.title}</p><p class="big">${b.right} of ${b.n}</p><div class="stars">${b.res.map(r=>star(r==="ok"?"on":"miss")).join("")}</div><p class="kidmsg">${esc(b.msg)}</p>
+    return `<section class="kidp" aria-label="Child"><div class="blockend"><p class="hint">${b.title}</p><p class="big">${b.big}</p><div class="stars">${b.res.map(r=>star(r==="ok"?"on":r==="mid"?"mid":"miss")).join("")}</div><p class="kidmsg">${esc(b.msg)}</p>
      <div class="row" style="justify-content:center">${b.next?`<button class="btn primary" type="button" data-act="${b.next}">${esc(b.nextLabel)}</button>`:""}<button class="btn" type="button" data-act="finish">Finish and save session</button></div></div></section>`;}
   const fb=showFb(c);
-  return `<section class="kidp" aria-label="Child"><div class="kidtop"><span class="pill">${S.mode==="quest"?`Level ${c.level||1}: ${esc(levelsOf(c)[(c.level||1)-1].name)}`:S.mode==="quiz"?"Quiz: no wave":S.mode==="learn"?"Learn the wave":"Free play"}</span>${total?`<span class="hint num">Try ${Math.min(blockTrials.length+1,total)} of ${total}</span>`:""}</div>
+  const seaBtns=`<div class="seabtns"><button class="btn sm" type="button" data-act="pause" aria-pressed="${S.paused}">${S.paused?"Start wave":"Pause wave"}</button><button class="btn sm" type="button" data-act="ghost">${S.ghost?"Clear picture":"Keep a picture"}</button></div>`;
+  const seaBox=cover=>`<div class="sea"><canvas id="seaC" aria-hidden="true"></canvas><span class="ant hide" id="ant" aria-hidden="true">🐜</span>${cover}</div>`;
+  if(S.mode==="learn"){
+    const P=tutPages(c), i=Math.min(S.learnStep,P.length-1), tp=P[i]; const mk=tp.toggle?tp.toggle[S.tutT?1:0]:null;
+    const nm=k=>k==="clear"||k==="slushy"?`${MODELS[k].name} ${c.sound}`:MODELS[k].name;
+    return `<section class="kidp" aria-label="Child"><div class="tutnav"><ol class="dots" aria-label="Tutorial page ${i+1} of ${P.length}">${P.map((q,k)=>`<li class="dot ${q.num?"n":""} ${k<i?"past":k===i?"now":""}">${q.num||""}</li>`).join("")}</ol>
+      <span class="row"><button class="btn sm" type="button" data-act="learnPrev" ${i?"":"disabled"}>Back</button>${tp.end?`<button class="btn sm" type="button" data-act="mode" data-m="free">Free play</button><button class="btn sm primary" type="button" data-act="mode" data-m="quest">Start a Quest</button>`:`<button class="btn sm primary" type="button" data-act="learnNext">Next</button>`}</span></div>
+     <div class="tut"><h2>${esc(tp.h)}</h2>${tp.kid.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+     ${seaBox("")}
+     <div class="seabtns">${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live?`<button class="btn sm" type="button" data-act="pause">${S.paused?"Start wave":"Pause wave"}</button><button class="btn sm" type="button" data-act="ghost">${S.ghost?"Clear picture":"Keep a picture"}</button>`:""}${tp.live&&tp.model?`<span class="hint">Red line: my ${esc(nm(tp.model))}</span>`:""}</div>
+     ${tp.live&&!S.mic.on?`<p class="kidmsg">Start the microphone to try it</p>`:""}</section>`;
+  }
+  return `<section class="kidp" aria-label="Child"><div class="kidtop"><span class="pill">${S.mode==="quest"?`Level ${c.level||1}: ${esc(levelsOf(c)[(c.level||1)-1].name)}`:S.mode==="quiz"?"Quiz: no wave":"Free play"}</span>${total?`<span class="hint num">Try ${Math.min(blockTrials.length+1,total)} of ${total}</span>`:""}</div>
    <div class="word">${pic?`<span class="e" aria-hidden="true">${pic}</span>`:""}<span>${esc(item)}</span></div>
-   <div class="sea"><canvas id="seaC" aria-hidden="true"></canvas><span class="ant hide" id="ant" aria-hidden="true">🐜</span>${S.mic.on&&!fb?`<div class="cover">No peeking! Listen to yourself this time.</div>`:""}</div>
-   <p class="kidmsg" id="kidmsg" aria-live="polite">${fb?"":" "}</p>
-   ${total?`<div class="stars">${Array.from({length:total},(_,k)=>{const r=blockTrials[k];return star(r?(r.r==="ok"?"on":"miss"):"");}).join("")}</div>`:""}</section>`;
+   ${seaBox(S.mic.on&&!fb?`<div class="cover">No peeking! Listen to yourself this time.</div>`:"")}
+   <p class="kidmsg">${!fb?" ":S.mic.on?"Get the ant into the green":"Start the microphone, then the ant will move"}</p>
+   ${S.mode==="free"?seaBtns:""}
+   ${total?`<div class="stars">${Array.from({length:total},(_,k)=>{const r=blockTrials[k];return star(r?(r.r==="ok"?"on":r.r==="mid"?"mid":"miss"):"");}).join("")}</div>`:""}</section>`;
 }
 function adultPanel(c){
-  const z=zoneOf(c);
-  const keys=S.mode==="quest"||S.mode==="quiz"?`<div class="keys">${Object.entries(RES).map(([k,l])=>`<button type="button" class="key k-${k}" data-act="trial" data-r="${k}">${k==="ok"?"✓ ":""}${l}</button>`).join("")}</div>
-    <div class="row between"><span class="hint num">${S.draft.trials.length} tries this session</span><div class="row"><button class="btn ghost sm" type="button" data-act="undo" ${S.draft.trials.length?"":"disabled"}>Undo last</button><button class="btn sm" type="button" data-act="finish" ${S.draft.trials.length?"":"disabled"}>Finish and save</button></div></div>`:"";
+  const z=zoneOf(c), st=setupOf(c);
+  const scoring=(S.mode==="quest"&&S.questOn)||S.mode==="quiz";
+  const keys=scoring?`<div class="card stack"><div class="keys">${Object.entries(RES).map(([k,l])=>`<button type="button" class="key k-${k}" data-act="trial" data-r="${k}">${l}</button>`).join("")}</div>
+    <div class="row between"><span class="hint num">${S.draft.trials.length} tries this session${S.mode==="quest"?`, level ${c.level||1}`:""}</span><div class="row">${S.mode==="quest"?`<button class="btn ghost sm" type="button" data-act="questSetup">Change setup</button>`:""}<button class="btn ghost sm" type="button" data-act="undo" ${S.draft.trials.length?"":"disabled"}>Undo last</button><button class="btn sm" type="button" data-act="finish" ${S.draft.trials.length?"":"disabled"}>Finish and save</button></div></div></div>`:"";
   const zoneTxt=`${c.zone?`Green zone ${khz(z.lo)} to ${khz(z.hi)}, set ${c.zone.src==="you"?"from your /"+c.sound+"/":"from the child’s best"} on ${fmt(c.zone.date)}.`:`Green zone ${khz(z.lo)} to ${khz(z.hi)} is a starting guess. Set it from a real /${c.sound}/.`}`;
-  const learn=S.mode==="learn"?learnBox(c):"";
-  const quest=S.mode==="quest"?questPath(c):"";
-  return `<section class="adult" aria-label="Your panel">${keys?`<div class="card stack">${keys}</div>`:""}${learn}${quest}
-   <div class="card stack"><div class="row between"><h3>Live sound</h3><span class="hint">blue line: spectrum · dashed: centre</span></div>
+  const tp=tutNow(c);
+  const learn=tp?`<div class="callout c-pear"><b>Your cue</b><p>${esc(tp.cue)}</p></div>`:"";
+  const quest=S.mode==="quest"&&!S.questOn?questSetup(c):"";
+  return `<section class="adult" aria-label="Your panel">${keys}${learn}${quest}
+   <div class="card stack"><div class="row between"><h3>Live sound</h3><span class="hint">blue line: spectrum, dashed: centre</span></div>
     <div class="spec"><canvas id="specC" aria-hidden="true"></canvas></div>
     <div class="nums"><div class="n"><b id="nM1">–</b><span>centre (M1) now</span></div><div class="n"><b id="nM3">–</b><span>skew (M3) now</span></div><div class="n"><b id="nTry">–</b><span>this try</span></div></div>
     <p class="hint">${zoneTxt}</p><div class="row"><button class="btn sm" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set from my /${c.sound}/</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set from child’s best</button></div></div></section>`;
 }
-function learnBox(c){
-  const steps=[
-   [`Find the ${c.sound==="z"?"buzz":"hiss"}`,`You hold a long “${c.sound==="z"?"zzz":"sss"}”. The ant rides the wave. Point out where it sits.`],
-   ["Slushy or sharp",`Model a slushy, leaky ${c.sound==="z"?"z":"s"} then a clear one. The slushy one keeps the ant on the left; the clear one carries it into the green.`],
-   ["Set the green zone",`Tap “Set from my /${c.sound}/” and hold your best one for 2 seconds. Later, use the child’s best.`],
-   ["Child has a go",`Child holds a long “${c.sound==="z"?"zzz":"sss"}” and tries to get the ant into the green. Then start a Quest.`]];
-  const i=S.learnStep;
-  return `<div class="card learn"><div class="row between"><h3>Learn: step ${i+1} of ${steps.length}</h3><span class="row"><button class="btn sm" type="button" data-act="learnPrev" ${i?"":"disabled"}>Back</button>${i<steps.length-1?`<button class="btn sm primary" type="button" data-act="learnNext">Next</button>`:`<button class="btn sm primary" type="button" data-act="mode" data-m="quest">Start a Quest</button>`}</span></div>
-   <ol>${steps.map((s,k)=>`<li class="${k===i?"now":""}">${esc(s[0])}${k===i?`<br><span class="hint" style="font-weight:500">${esc(s[1])}</span>`:""}</li>`).join("")}</ol></div>`;
-}
-function questPath(c){
-  const L=levelsOf(c), lv=c.level||1;
-  return `<div class="card stack"><div class="row between"><h3>Quest level ${lv} of ${L.length}</h3><span class="hint">Blocks of 10. 8 or more correct moves up; 4 or fewer moves back.</span></div>
-   <ol class="path">${L.map((l,k)=>`<li><button type="button" class="pstep ${k+1<lv?"done":""}" data-act="lvPick" data-l="${k+1}" aria-current="${k+1===lv?"step":"false"}"><b>${k+1}. ${esc(l.name)}</b><span>${esc(l.short)}${l.fb<1?`, wave ${Math.round(l.fb*100)}% of tries`:""}</span></button></li>`).join("")}</ol></div>`;
+function questSetup(c){
+  const L=levelsOf(c), lv=c.level||1, st=setupOf(c), words=lv===3||lv===4;
+  const seg=(key,opts,val)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-act="setup" data-k="${key}" data-v="${v}" aria-pressed="${String(val)===String(v)}">${l}</button>`).join("")}</div>`;
+  return `<div class="card stack"><div class="row between"><h3>Quest setup</h3><button class="btn primary" type="button" data-act="questStart">Start quest</button></div>
+   <ol class="path">${L.map((l,k)=>`<li><button type="button" class="pstep ${k+1<lv?"done":""}" data-act="lvPick" data-l="${k+1}" aria-current="${k+1===lv?"step":"false"}"><b>${k+1}. ${esc(l.name)}</b><span>${esc(l.short)}</span></button></li>`).join("")}</ol>
+   <div class="opts">
+    <div class="opt"><span class="lab">Tries in a block</span>${seg("n",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]],st.n)}</div>
+    <div class="opt"><span class="lab">Order</span>${seg("random",[[false,"In order"],[true,"Mixed up"]],st.random)}</div>
+    <div class="opt"><span class="lab">Carrier phrase</span>${seg("carrier",[[false,"Off"],[true,"“Say … again”"]],st.carrier)}${words?"":`<span class="hint">Used on the word levels (3 and 4).</span>`}</div>
+    <div class="opt"><span class="lab">Wave</span>${seg("wave",[["always","Always"],["auto","Fades"],["hidden","Hidden"]],st.wave)}<span class="hint">${st.wave==="auto"?`Fades with the level: shown on ${Math.round(L[lv-1].fb*100)}% of tries here.`:st.wave==="always"?"Shown on every try.":"Never shown: they listen to themselves."}</span></div>
+   </div>
+   <p class="hint">8 in 10 or better moves up a level; 4 in 10 or worse moves back. Great counts 1, Okay counts half.</p></div>`;
 }
 
 /* progress */
-function sessStats(s){const t=s.trials, ok=t.filter(x=>x.r==="ok").length; const ms=t.filter(x=>x.m1>0).map(x=>x.m1); return {n:t.length,pct:t.length?Math.round(ok/t.length*100):null,m1:ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):0};}
+function sessStats(s){const t=s.trials, ok=t.reduce((a,x)=>a+pts(x.r),0); const ms=t.filter(x=>x.m1>0).map(x=>x.m1); return {n:t.length,pct:t.length?Math.round(ok/t.length*100):null,m1:ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):0};}
 function progressTab(c){
   const ss=c.sessions||[];
   if(!ss.length) return `<main class="card empty"><h2>Progress</h2><p>No saved sessions yet. Run a Quest or a Quiz and tap “Finish and save”.</p></main>`;
@@ -431,8 +487,8 @@ function progressTab(c){
   return `<main class="stack"><div class="row between"><h2>Progress</h2><button class="btn" type="button" data-act="csv">Export sessions (.csv)</button></div>
    <section class="card stack"><div class="legend"><span style="--c:var(--color-blue)">Average centre (M1), left scale</span><span style="--c:var(--color-muted)">% correct, right scale</span><span style="--c:var(--color-mint)">Green zone</span></div>
    <div class="chart tblwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average spectral centre and percent correct per session" style="min-width:420px">${g}</svg></div></section>
-   <div class="tblwrap"><table><thead><tr><th>Date</th><th>Mode</th><th class="num">Level</th><th class="num">Tries</th><th class="num">Correct</th><th class="num">Avg centre</th><th>L/P/O</th><th>Notes</th><th><span class="vh">Actions</span></th></tr></thead><tbody>
-   ${ss.slice().reverse().map(s=>{const q=sessStats(s), e=k=>s.trials.filter(t=>t.r===k).length; return `<tr><td>${esc(fmt(s.date))}</td><td>${s.mode==="quiz"?"Quiz":"Quest"}</td><td class="num">${s.levelStart||""}${s.levelEnd&&s.levelEnd!==s.levelStart?"→"+s.levelEnd:""}</td><td class="num">${q.n}</td><td class="num">${q.pct==null?"–":q.pct+"%"}</td><td class="num">${khz(q.m1)}</td><td>${e("L")}/${e("P")}/${e("O")}</td><td>${esc(s.notes||"")}</td><td><button class="btn ghost sm" type="button" data-act="delSess" data-id="${esc(s.id)}">${S.confirmDel===s.id?"Confirm delete":"Delete"}</button></td></tr>`;}).join("")}
+   <div class="tblwrap"><table><thead><tr><th>Date</th><th>Mode</th><th class="num">Level</th><th class="num">Tries</th><th class="num">Correct</th><th class="num">Avg centre</th><th>Great/Okay/Needs work</th><th>Notes</th><th><span class="vh">Actions</span></th></tr></thead><tbody>
+   ${ss.slice().reverse().map(s=>{const q=sessStats(s), e=k=>s.trials.filter(t=>t.r===k).length; return `<tr><td>${esc(fmt(s.date))}</td><td>${s.mode==="quiz"?"Quiz":"Quest"}</td><td class="num">${s.levelStart||""}${s.levelEnd&&s.levelEnd!==s.levelStart?"→"+s.levelEnd:""}</td><td class="num">${q.n}</td><td class="num">${q.pct==null?"–":q.pct+"%"}</td><td class="num">${khz(q.m1)}</td><td>${e("ok")}/${e("mid")}/${q.n-e("ok")-e("mid")}</td><td>${esc(s.notes||"")}</td><td><button class="btn ghost sm" type="button" data-act="delSess" data-id="${esc(s.id)}">${S.confirmDel===s.id?"Confirm delete":"Delete"}</button></td></tr>`;}).join("")}
    </tbody></table></div>
    <p class="hint">Average centre uses every try where a ${c.sound==="z"?"buzz":"hiss"} was heard. Compare sessions recorded with the same device and mic.</p></main>`;
 }
@@ -450,16 +506,16 @@ function cite(){return `<p class="cite">Measures follow Praat’s spectral momen
 
 /* ---------- actions ---------- */
 function setActive(id){S.active=id;S.confirmDel=false;S.blockEnd=null;S.pos=0;S.quiz=null;lsSet(LSA,id);loadDraft();S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0));}
-function nextFb(c){const L=levelsOf(c)[(c.level||1)-1]; S.fbShow=L.fb>=1||Math.random()<L.fb;}
+function nextFb(c){const L=levelsOf(c)[(c.level||1)-1], wv=setupOf(c).wave; S.fbShow=wv==="always"?true:wv==="hidden"?false:(L.fb>=1||Math.random()<L.fb);}
 function endBlock(c){
-  const bt=S.draft.trials.filter(t=>t.block===S.block); const right=bt.filter(t=>t.r==="ok").length, L=levelsOf(c), lv=c.level||1;
+  const bt=S.draft.trials.filter(t=>t.block===S.block); const great=bt.filter(t=>t.r==="ok").length, okay=bt.filter(t=>t.r==="mid").length, sc=(great+okay*.5)/bt.length, L=levelsOf(c), lv=c.level||1;
   let msg, nl=lv;
-  if(right>=8&&lv<L.length){nl=lv+1;msg=`Level up! On to ${L[nl-1].name}.`;}
-  else if(right>=8){msg="Top level done. Amazing!";}
-  else if(right<=4&&lv>1){nl=lv-1;msg=`Let’s practise ${L[nl-1].name} again.`;}
-  else msg=right>=6?"So close! One more block at this level.":"Good try! One more block at this level.";
+  if(sc>=.8&&lv<L.length){nl=lv+1;msg=`Level up! On to ${L[nl-1].name}.`;}
+  else if(sc>=.8){msg="Top level done. Amazing!";}
+  else if(sc<=.4&&lv>1){nl=lv-1;msg=`Let’s practise ${L[nl-1].name} again.`;}
+  else msg=sc>=.6?"So close! One more block at this level.":"Good try! One more block at this level.";
   c.level=nl; saveAll();
-  S.blockEnd={title:"Block done",right,n:bt.length,res:bt.map(t=>t.r),msg,next:"nextBlock",nextLabel:"Next block"};
+  S.blockEnd={title:"Block done",big:`${great} great${okay?`, ${okay} okay`:""}`,res:bt.map(t=>t.r),msg,next:"nextBlock",nextLabel:"Next block"};
 }
 function saveSession(c){
   if(!S.draft.trials.length){toast("No tries to save yet");return;}
@@ -471,7 +527,7 @@ async function download(name,data,type){
   try{const u=URL.createObjectURL(new Blob([data],{type:type+";charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Downloaded");}catch(e){toast("Downloads aren’t available here.");}
 }
 function csv(c){const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;const rows=[["client","sound","date","mode","item","result","m1_hz","m3","hold_ms","wave_shown"]];
-  (c.sessions||[]).forEach(s=>s.trials.forEach(t=>rows.push([c.code,c.sound,s.date,s.mode,t.w,RES[t.r],t.m1||"",t.m3||"",t.hold||"",t.fb?"yes":"no"])));return rows.map(r=>r.map(q).join(",")).join("\n");}
+  (c.sessions||[]).forEach(s=>s.trials.forEach(t=>rows.push([c.code,c.sound,s.date,s.mode,t.w,resLabel(t.r),t.m1||"",t.m3||"",t.hold||"",t.fb?"yes":"no"])));return rows.map(r=>r.map(q).join(",")).join("\n");}
 
 $app.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]"); if(!b) return; const c=cur(); const act=b.dataset.act;
@@ -481,25 +537,31 @@ $app.addEventListener("click",e=>{
     case "cancelAdd": S.adding=false; render(); break;
     case "micStart": micStart(); break;
     case "micStop": micStop(); break;
-    case "mode": S.mode=b.dataset.m; S.blockEnd=null; resetTry();
+    case "mode": S.mode=b.dataset.m; S.blockEnd=null; S.questOn=false; S.paused=false; S.ghost=null; resetTry();
       if(S.mode==="quest"){S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0)); nextFb(c);}
       if(S.mode==="quiz"){const L=levelsOf(c); const pool=[].concat(L[2].items.slice(0,4),L[3].items.slice(0,4),L[4].items.slice(0,2)); S.quiz={items:pool.sort(()=>Math.random()-.5),i:0,res:[]};}
       render(); break;
-    case "learnNext": S.learnStep++; render(); break;
-    case "learnPrev": S.learnStep=Math.max(0,S.learnStep-1); render(); break;
+    case "learnNext": S.learnStep++; S.tutT=false; S.paused=false; S.ghost=null; render(); break;
+    case "learnPrev": S.learnStep=Math.max(0,S.learnStep-1); S.tutT=false; S.paused=false; S.ghost=null; render(); break;
     case "cal": startCal(b.dataset.src); break;
-    case "lvPick": c.level=+b.dataset.l; saveAll(); S.pos=0; nextFb(c); render(); break;
+    case "lvPick": c.level=+b.dataset.l; saveAll(); S.pos=0; render(); break;
     case "trial": {
       if(S.blockEnd) break; const ts=trySummary(); const item=curItem(c);
       const t={w:item,r:b.dataset.r,m1:ts.n>5?ts.m1:0,m3:ts.n>5?ts.m3:0,hold:ts.hold,fb:showFb(c)&&S.mic.on};
       if(S.mode==="quiz"){t.quiz=true; S.quiz.res.push(t); S.draft.trials.push(t); keepDraft(); S.quiz.i++; resetTry();
-        if(S.quiz.i>=S.quiz.items.length){const right=S.quiz.res.filter(x=>x.r==="ok").length; S.blockEnd={title:"Quiz done",right,n:S.quiz.res.length,res:S.quiz.res.map(x=>x.r),msg:right>=8?"Brilliant listening!":"Thanks! That’s a great check.",next:"",nextLabel:""};}
+        if(S.quiz.i>=S.quiz.items.length){const right=S.quiz.res.filter(x=>x.r==="ok").length; S.blockEnd={title:"Quiz done",big:`${right} of ${S.quiz.res.length} great`,res:S.quiz.res.map(x=>x.r),msg:right>=8?"Brilliant listening!":"Thanks! That’s a great check.",next:"",nextLabel:""};}
         render(); break;}
       t.block=S.block; S.draft.trials.push(t); keepDraft(); S.pos++; resetTry();
-      if(S.draft.trials.filter(x=>x.block===S.block).length>=10) endBlock(c); else nextFb(c);
+      if(S.draft.trials.filter(x=>x.block===S.block).length>=setupOf(c).n) endBlock(c); else nextFb(c);
       render(); break;}
     case "undo": {const t=S.draft.trials.pop(); if(t&&t.quiz&&S.quiz){S.quiz.res.pop();S.quiz.i=Math.max(0,S.quiz.i-1);} else if(t) S.pos=Math.max(0,S.pos-1); S.blockEnd=null; keepDraft(); render(); break;}
-    case "nextBlock": S.blockEnd=null; S.block++; S.pos=0; nextFb(c); render(); break;
+    case "nextBlock": S.blockEnd=null; S.block++; S.pos=0; buildOrder(c); nextFb(c); render(); break;
+    case "questStart": S.questOn=true; S.blockEnd=null; if(S.draft.trials.some(t=>t.block===S.block)) S.block++; S.pos=0; buildOrder(c); nextFb(c); resetTry(); render(); break;
+    case "questSetup": S.questOn=false; render(); break;
+    case "setup": {const k=b.dataset.k, v=b.dataset.v; c.setup=setupOf(c); c.setup[k]=k==="n"?+v:k==="wave"?v:v==="true"; saveAll(); render(); break;}
+    case "tutSwitch": S.tutT=!S.tutT; render(); break;
+    case "pause": S.paused=!S.paused; render(); break;
+    case "ghost": S.ghost=S.ghost?null:(wave?Float32Array.from(wave):null); render(); break;
     case "finish": saveSession(c); break;
     case "delSess": if(S.confirmDel===b.dataset.id){c.sessions=c.sessions.filter(s=>s.id!==b.dataset.id);S.confirmDel=false;saveAll();toast("Session deleted");}else S.confirmDel=b.dataset.id; render(); break;
     case "delClient": if(S.confirmDel==="client"){delete S.clients[c.id];try{localStorage.removeItem(LSD+"-"+c.id);}catch(err){} S.confirmDel=false;saveAll();const ids=Object.keys(S.clients);if(ids.length)setActive(ids[0]);else S.active=null;S.tab="practice";render();toast("Client deleted");}else{S.confirmDel="client";render();} break;
