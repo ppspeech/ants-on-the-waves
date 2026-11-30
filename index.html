@@ -197,8 +197,9 @@ async function micStart(){
   const m=S.mic; m.err="";
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){m.err="This browser can’t use the microphone. Try Chrome, Edge or Safari on the GitHub page.";render();return;}
   try{
-    m.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
     const AC=window.AudioContext||window.webkitAudioContext; m.ac=new AC();
+    m.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+    if(m.ac.state!=="running"){try{await m.ac.resume();}catch(e){}}
     const src=m.ac.createMediaStreamSource(m.stream); m.an=m.ac.createAnalyser(); m.an.fftSize=2048; m.an.smoothingTimeConstant=0;
     src.connect(m.an); m.buf=new Float32Array(m.an.frequencyBinCount); m.on=true; S.noise=null; S.noiseN=0;
     render();
@@ -221,8 +222,8 @@ function analyse(){
   v/=P; const sd=Math.sqrt(v), m3=sd>0?(sk/P)/(sd*sd*sd):0;
   if(S.noise==null||S.noiseN<20){S.noise=S.noise==null?db:Math.min(S.noise,db)*.5+db*.5;S.noiseN=(S.noiseN||0)+1;}
   const hfRatio=Phf/(P+1e-20);
-  const fric=db>Math.max(S.noise+9,-95)&&hfRatio>0.45;
-  if(!fric) S.noise=S.noise*.98+Math.min(db,S.noise+6)*.02;
+  const fric=db>Math.max(S.noise+9,-95)&&hfRatio>0.3;
+  if(db<S.noise+6) S.noise=S.noise*.97+db*.03;
   return {fric,db,m1,m3,spec:buf,binHz};
 }
 let lastT=0;
@@ -277,10 +278,18 @@ function paint(f,t,dt){
     g.fillStyle=COL["--tint-mint"]; g.fillRect(fx(z.lo,w),0,fx(z.hi,w)-fx(z.lo,w),h);
     if(inZone){g.globalAlpha=.45; g.fillStyle=COL["--color-mint"]; g.fillRect(fx(z.lo,w),0,fx(z.hi,w)-fx(z.lo,w),h); g.globalAlpha=1;}
     g.strokeStyle=COL["--color-mint-deep"]; g.lineWidth=3*d; g.setLineDash([8*d,6*d]); [z.lo,z.hi].forEach(v=>{g.beginPath();g.moveTo(fx(v,w),0);g.lineTo(fx(v,w),h);g.stroke();}); g.setLineDash([]);
-    const base=h*.7, amp=h*(.015+.03*sea.a), wy=x=>base-amp*Math.sin(x/w*Math.PI*4.4+sea.ph);
-    g.beginPath(); g.moveTo(0,h); for(let x=0;x<=w;x+=6*d) g.lineTo(x,wy(x)); g.lineTo(w,wy(w)); g.lineTo(w,h); g.closePath();
+    // the wave is the shape of the sound, smoothed across pitch and over time so it swells instead of flickering
+    const N=72; if(!wave||wave.length!==N) wave=new Float32Array(N);
+    const loud=f.spec&&f.db>(S.noise==null?-200:S.noise)+6; let top=-200; const raw=new Float32Array(N);
+    if(loud){const half=Math.max(2,Math.round(450/f.binHz)); for(let k=0;k<N;k++){const i=Math.round((SCALE.lo+k/(N-1)*(SCALE.hi-SCALE.lo))/f.binHz); let v=0,n=0; for(let j=-half;j<=half;j++){const q=f.spec[i+j]; if(q>-200){v+=q;n++;}} raw[k]=n?v/n:-200; if(raw[k]>top) top=raw[k];}
+      sea.top=sea.top==null?top:Math.max(top,sea.top-dt*.01);}
+    const ease=1-Math.exp(-dt/(calm?400:170));
+    for(let k=0;k<N;k++){const y=loud?Math.max(0,Math.min(1,(raw[k]-(sea.top-40))/40)):0; wave[k]+=(y-wave[k])*ease;}
+    const base=h*.86, amp=h*.62, rip=x=>h*.012*Math.sin(x/w*Math.PI*4.4+sea.ph);
+    const wy=x=>{const u=Math.max(0,Math.min(N-1.001,x/w*(N-1))), k=Math.floor(u), t2=u-k, e=t2*t2*(3-2*t2); return base-(wave[k]*(1-e)+wave[k+1]*e)*amp-rip(x);};
+    g.beginPath(); g.moveTo(0,h); for(let x=0;x<=w;x+=4*d) g.lineTo(x,wy(x)); g.lineTo(w,wy(w)); g.lineTo(w,h); g.closePath();
     g.fillStyle=COL["--color-sea-soft"]; g.fill();
-    g.beginPath(); for(let x=0;x<=w;x+=6*d) x?g.lineTo(x,wy(x)):g.moveTo(x,wy(x)); g.strokeStyle=COL["--color-sea"]; g.lineWidth=4*d; g.stroke();
+    g.beginPath(); for(let x=0;x<=w;x+=4*d) x?g.lineTo(x,wy(x)):g.moveTo(x,wy(x)); g.lineJoin="round"; g.strokeStyle=COL["--color-sea"]; g.lineWidth=4*d; g.stroke();
     if(ant){const ax=Math.max(.04,Math.min(.96,sea.x))*w; ant.style.left=(ax/d)+"px"; ant.style.top=(wy(ax)/d)+"px"; ant.classList.remove("hide");}
     const msg=document.getElementById("kidmsg");
     if(msg&&!S.blockEnd){const m=f.m1s; const say=c.sound==="z"?"buzz":"hiss";
@@ -309,7 +318,7 @@ function paint(f,t,dt){
 const star=(cls)=>`<svg class="star ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>`;
 function render(){
   const a=document.activeElement; if(a&&$app.contains(a)&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type==="text"))){S.pending=true;return;} S.pending=false;
-  $app.innerHTML=bar()+banner()+body()+cite(); readCols(); sea.shown="";
+  $app.innerHTML=bar()+banner()+body()+cite(); readCols(); sea.shown=""; wave=null;
 }
 $app.addEventListener("focusout",()=>setTimeout(()=>{if(S.pending)render();},0));
 function logo(){return `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="var(--color-sea-soft)"/><path d="M3 21c4-6 7-6 10 0s7 6 10 0 5-5 6-4" fill="none" stroke="var(--color-sea)" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="10" r="3.2" fill="var(--color-ink)"/><circle cx="12" cy="11" r="2.4" fill="var(--color-ink)"/></svg>`;}
