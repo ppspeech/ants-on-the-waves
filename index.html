@@ -189,8 +189,11 @@ const RES={ok:"Great",mid:"Okay",no:"Needs work"};
 const resLabel=r=>RES[r]||({L:"Needs work (lateral)",P:"Needs work (palatal)",O:"Needs work (other)"}[r])||r;
 const pts=r=>r==="ok"?1:r==="mid"?.5:0;
 /* model waves for the tutorial: hills as [centre Hz, height, width Hz] */
-const MODELS={ahh:{name:"‘ahh’",hills:[[1000,1,550],[2800,.4,450]]},shh:{name:"‘shh’",hills:[[3300,1,900],[5600,.4,1300]]},clear:{name:"clear",hills:[[7200,1,1500]]},slushy:{name:"slushy",hills:[[3700,1,1100],[6200,.4,1500]]}};
-function modelY(key,fr){let y=0;MODELS[key].hills.forEach(([c,a,wd])=>{const d=(fr-c)/wd;y=Math.max(y,a*Math.exp(-d*d));});return y;}
+const MODELS={ahh:{name:"‘ahh’",hills:[[1000,1,550],[2800,.4,450]]},shh:{name:"‘shh’",hills:[[3300,1,900],[5600,.4,1300]]},clear:{name:"clear",hills:[[8800,1,1700]]},slushy:{name:"slushy",hills:[[3700,1,1100],[6200,.4,1500]]}};
+let CM={}; try{CM=JSON.parse(localStorage.getItem("aotw-models")||"{}")||{};}catch(e){}
+function modelPeak(key){const a=CM[key]; if(!a) return MODELS[key].hills[0][0]; let b=0; for(let k=1;k<a.length;k++) if(a[k]>a[b]) b=k; return SCALE.lo+b/(a.length-1)*(SCALE.hi-SCALE.lo);}
+function modelY(key,fr){const a=CM[key]; if(a){const u=Math.max(0,Math.min(a.length-1.001,(fr-SCALE.lo)/(SCALE.hi-SCALE.lo)*(a.length-1))), k=Math.floor(u); return a[k]+(a[k+1]-a[k])*(u-k);}
+  let y=0;MODELS[key].hills.forEach(([c,a,wd])=>{const d=(fr-c)/wd;y=Math.max(y,a*Math.exp(-d*d));});return y;}
 function tutPages(c){const z=c.sound==="z", t=z?"zzz":"sss", n=z?"z":"s";
  return [
   {h:"Mic check",kid:["A plug-in mic works best. Earbuds with a mic are fine.","Sit about a hand away from it."],live:1,cue:"Start the microphone. Check the wave lifts when you talk."},
@@ -323,13 +326,18 @@ function paint(f,t,dt){
     let inZone=false;
     if(!live&&mk){ // a model picture: the wave eases into the model's shape
       for(let k=0;k<N;k++) wave[k]+=(modelY(mk,frOf(k))*.85-wave[k])*ease;
-      const pk=MODELS[mk].hills[0][0]; sea.x+=(xOf(pk)-sea.x)*ease; inZone=showZone&&pk>=z.lo&&pk<=z.hi;
+      const pk=modelPeak(mk); sea.x+=(xOf(pk)-sea.x)*ease; inZone=showZone&&pk>=z.lo&&pk<=z.hi;
     } else if(!S.paused){ // the live sound, smoothed across pitch and over time
-      const has=!!f.spec&&f.db>-150, loud=has&&f.db>(S.noise==null?-200:S.noise)+3; let top=-200; const raw=new Float32Array(N);
-      sea.lev=(sea.lev||0)+((loud?1:.45)-(sea.lev||0))*(1-Math.exp(-dt/160));
-      if(has){const half=Math.max(2,Math.round(450/f.binHz)); for(let k=0;k<N;k++){const i=Math.round(frOf(k)/f.binHz); let v=0,n=0; for(let j=-half;j<=half;j++){const q=f.spec[i+j]; if(q>-200){v+=q;n++;}} raw[k]=n?v/n:-200; if(raw[k]>top) top=raw[k];}
-        sea.top=sea.top==null?top:Math.max(top,sea.top-dt*.03);}
-      for(let k=0;k<N;k++){const y=has?Math.pow(Math.max(0,Math.min(1,(raw[k]-(sea.top-rng))/rng)),1.25)*sea.lev:0; wave[k]+=(y-wave[k])*ease;}
+      // draw how far the sound rises above the room's own background, so mic hiss and room hum don't show up as hills
+      const has=!!f.spec&&f.db>-150, loud=has&&f.db>(S.noise==null?-200:S.noise)+3; const raw=new Float32Array(N);
+      if(has){const half=Math.max(2,Math.round(450/f.binHz)); for(let k=0;k<N;k++){const i=Math.round(frOf(k)/f.binHz); let v=0,n=0; for(let j=-half;j<=half;j++){const q=f.spec[i+j]; if(q>-200){v+=q;n++;}} raw[k]=n?v/n:-200;}
+        if(!sea.nf||sea.nf.length!==N){sea.nf=Float32Array.from(raw);}
+        else if(!loud){const e2=1-Math.exp(-dt/350); for(let k=0;k<N;k++) sea.nf[k]+=(raw[k]-sea.nf[k])*e2;}
+        else {for(let k=0;k<N;k++) if(raw[k]<sea.nf[k]) sea.nf[k]+=(raw[k]-sea.nf[k])*.05;}
+        let top=0; for(let k=0;k<N;k++){raw[k]=Math.max(0,raw[k]-sea.nf[k]-2); if(raw[k]>top) top=raw[k];}
+        sea.top=Math.max(top,(sea.top||0)-dt*.02);}
+      const den=Math.max(sea.top||0,44-rng*.55);
+      for(let k=0;k<N;k++){const y=has?Math.pow(Math.min(1,raw[k]/den),1.4):0; wave[k]+=(y-wave[k])*ease;}
       if(f.fric&&f.m1s) sea.x+=(xOf(f.m1s)-sea.x)*(1-Math.exp(-dt/320));
       inZone=f.on&&f.m1s>=z.lo&&f.m1s<=z.hi;
     }
@@ -430,7 +438,7 @@ function kidPanel(c){
       <span class="row"><button class="btn sm" type="button" data-act="learnPrev" ${i?"":"disabled"}>Back</button>${tp.end?`<button class="btn sm" type="button" data-act="mode" data-m="free">Free play</button><button class="btn sm primary" type="button" data-act="mode" data-m="quest">Start a Quest</button>`:`<button class="btn sm primary" type="button" data-act="learnNext">Next</button>`}</span></div>
      <div class="tut"><h2>${esc(tp.h)}</h2>${tp.kid.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
      ${seaBox("")}
-     <div class="seabtns">${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live||S.mic.on?`<button class="btn sm" type="button" data-act="pause">${S.paused?"Start wave":"Pause wave"}</button><button class="btn sm" type="button" data-act="ghost">${S.ghost?"Clear picture":"Keep a picture"}</button>`:""}${tp.live&&tp.zone&&!tp.end?`<button class="btn sm primary" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set green from my ${c.sound}</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set green from child’s best</button>`:""}${S.mic.on&&(tp.model||mk)?`<span class="hint">Red line: my ${esc(nm(mk||tp.model))}</span>`:""}</div>
+     <div class="seabtns">${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live||S.mic.on?`<button class="btn sm" type="button" data-act="pause">${S.paused?"Start wave":"Pause wave"}</button><button class="btn sm" type="button" data-act="ghost">${S.ghost?"Clear picture":"Keep a picture"}</button>`:""}${tp.live&&tp.zone&&!tp.end?`<button class="btn sm primary" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set green from my ${c.sound}</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set green from child’s best</button>`:""}${S.mic.on&&(tp.model||mk)?`<button class="btn sm" type="button" data-act="${CM[mk||tp.model]?"modelReset":"modelSet"}" data-k="${mk||tp.model}">${CM[mk||tp.model]?"Reset red line":"Use my wave as the red line"}</button>`:""}${S.mic.on&&(tp.model||mk)?`<span class="hint">Red line: my ${esc(nm(mk||tp.model))}</span>`:""}</div>
      ${tp.live&&!S.mic.on?`<p class="kidmsg">Start the microphone to try it</p>`:""}</section>`;
   }
   return `<section class="kidp" aria-label="Child"><div class="kidtop"><span class="pill">${S.mode==="quest"?`Level ${c.level||1}: ${esc(levelsOf(c)[(c.level||1)-1].name)}`:S.mode==="quiz"?"Quiz: no wave":"Free play"}</span>${total?`<span class="hint num">Try ${Math.min(blockTrials.length+1,total)} of ${total}</span>`:""}</div>
@@ -502,7 +510,7 @@ function clientTab(c){
    <p class="hint">Phone and laptop mics differ in the high frequencies, so set the zone with the same device you practise on.</p></section>
    <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
 }
-function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 12. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
+function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 14. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
 
 /* ---------- actions ---------- */
 function setActive(id){S.active=id;S.confirmDel=false;S.blockEnd=null;S.pos=0;S.quiz=null;lsSet(LSA,id);loadDraft();S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0));}
@@ -559,6 +567,8 @@ $app.addEventListener("click",e=>{
     case "questStart": S.questOn=true; S.blockEnd=null; if(S.draft.trials.some(t=>t.block===S.block)) S.block++; S.pos=0; buildOrder(c); nextFb(c); resetTry(); render(); break;
     case "questSetup": S.questOn=false; render(); break;
     case "setup": {const k=b.dataset.k, v=b.dataset.v; c.setup=setupOf(c); c.setup[k]=k==="n"?+v:k==="wave"?v:v==="true"; saveAll(); render(); break;}
+    case "modelSet": if(wave){let mx=0; wave.forEach(v=>{if(v>mx)mx=v;}); if(mx<.15){toast("Make the sound, pause the wave, then tap this");break;} CM[b.dataset.k]=Array.from(wave,v=>+Math.min(1,v/mx).toFixed(3)); lsSet("aotw-models",CM); toast("Red line set from your wave");} render(); break;
+    case "modelReset": delete CM[b.dataset.k]; lsSet("aotw-models",CM); render(); break;
     case "tutSwitch": S.tutT=!S.tutT; render(); break;
     case "pause": S.paused=!S.paused; render(); break;
     case "ghost": S.ghost=S.ghost?null:(wave?Float32Array.from(wave):null); render(); break;
