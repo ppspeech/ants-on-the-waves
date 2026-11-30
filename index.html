@@ -348,15 +348,7 @@ function paint(f,t,dt){
     if(S.ghost&&S.ghost.length===N) line(curve(S.ghost),COL["--color-ink"],[6*d,6*d]);
     if(ant){ if(showAnt){const ax=Math.max(.04,Math.min(.96,sea.x))*w; ant.style.left=(ax/d)+"px"; ant.style.top=(wy(ax)/d)+"px"; ant.classList.remove("hide");} else ant.classList.add("hide"); }
   }
-  const sp=document.getElementById("specC");
-  if(sp&&f.spec){
-    const {w,h,d}=fitCanvas(sp); const g=sp.getContext("2d"); g.clearRect(0,0,w,h);
-    g.fillStyle=COL["--tint-mint"]; g.fillRect(fx(z.lo,w),0,fx(z.hi,w)-fx(z.lo,w),h);
-    g.fillStyle=COL["--color-muted"]; g.font=`${11*d}px Quicksand, sans-serif`;
-    [2000,4000,6000,8000,10000].forEach(v=>{g.fillRect(fx(v,w),h-6*d,1*d,6*d); g.fillText((v/1000)+"k",fx(v,w)+3*d,h-8*d);});
-    const hb=Math.max(1,Math.round(250/f.binHz)); g.lineJoin="round"; g.beginPath(); for(let x=0;x<w;x+=3*d){const fr=SCALE.lo+x/w*(SCALE.hi-SCALE.lo); const i=Math.round(fr/f.binHz); let v=0,n=0; for(let j=-hb;j<=hb;j++){const q=f.spec[i+j]; if(q>-200){v+=q;n++;}} v=n?v/n:-200; const y=h-Math.max(0,Math.min(1,(v+110)/80))*(h-14*d)-14*d; x?g.lineTo(x,y):g.moveTo(x,y);}
-    g.strokeStyle=COL["--color-blue"]; g.lineWidth=2*d; g.stroke();
-    if(f.fric){g.strokeStyle=COL["--color-ink"]; g.setLineDash([5*d,4*d]); g.beginPath(); g.moveTo(fx(f.m1,w),0); g.lineTo(fx(f.m1,w),h); g.stroke(); g.setLineDash([]);}
+  if(document.getElementById("nM1")){
     const a=document.getElementById("nM1"), b=document.getElementById("nM3"), tr=document.getElementById("nTry");
     if(a) a.textContent=f.fric?khz(f.m1):"–"; if(b) b.textContent=f.fric?f.m3.toFixed(2):"–";
     if(tr){const ts=trySummary(); tr.textContent=ts.n>5?khz(ts.m1):"–";}
@@ -458,10 +450,9 @@ function adultPanel(c){
   const quest=S.mode==="quest"&&!S.questOn?questSetup(c):"";
   return `<section class="adult" aria-label="Your panel">${keys}${learn}${quest}
    <details class="card" id="liveBox" ${S.liveOpen?"open":""}><summary><span style="flex:1">Mic and live sound</span><span class="pill" id="nState">Quiet</span></summary><div class="stack">
-    <div class="spec"><canvas id="specC" aria-hidden="true"></canvas></div>
     <div class="nums"><div class="n"><b id="nM1">–</b><span>centre (M1) now</span></div><div class="n"><b id="nM3">–</b><span>skew (M3) now</span></div><div class="n"><b id="nTry">–</b><span>this try</span></div></div>
     <label class="f" for="sens">Mic sensitivity<span class="row" style="flex-wrap:nowrap"><span class="hint">low</span><input type="range" id="sens" data-in="sens" min="2" max="14" step="1" value="${16-S.thr}" style="flex:1;min-width:0"><span class="hint">high</span></span></label>
-    <p class="hint">Blue line is the sound, dashed line its centre. If a hiss shows as “Quiet”, slide sensitivity up.</p>
+    <p class="hint">If a hiss shows as “Quiet”, slide sensitivity up.</p>
     <p class="hint">${zoneTxt}</p><div class="row"><button class="btn sm" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set from my /${c.sound}/</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set from child’s best</button></div></div></details></section>`;
 }
 function questSetup(c){
