@@ -299,7 +299,7 @@ function tick(t){
       f.m1s=m1s?m1s*.85+f.m1*.15:f.m1; S.lastM1=f.m1s; S.fricT=t;
       S.tryFrames.push({m1:f.m1,m3:f.m3});
       if(f.m1s>=z.lo&&f.m1s<=z.hi){S.hold+=dt;S.bestHold=Math.max(S.bestHold,S.hold);}else S.hold=0;
-      if(S.cal){S.cal.frames.push(f.m1);}
+      if(S.cal&&S.antHz){S.cal.frames.push(S.antHz);}
     } else if(t-(S.fricT||0)>400){S.hold=0;f.m1s=0;}
     f.on=f.fric||t-(S.fricT||-1e9)<250;
     if(S.cal&&t-S.cal.t0>2600) finishCal();
@@ -376,8 +376,10 @@ function paint(f,t,dt){
         sea.top=Math.max(top,(sea.top||0)-dt*.02);}
       const den=Math.max(sea.top||0,44-rng*.55);
       for(let k=0;k<N;k++){const y=has?Math.pow(Math.min(1,raw[k]/den),1.4):0; wave[k]+=(y-wave[k])*ease;}
-      if(f.fric&&f.m1s) sea.x+=(xOf(f.m1s)-sea.x)*(1-Math.exp(-dt/320));
-      inZone=f.on&&f.m1s>=z.lo&&f.m1s<=z.hi;
+      // the ant goes where the hills are biggest (weighted towards the tallest), quickly
+      if(f.fric){let sw=0,sf=0; for(let k=0;k<N;k++){const q=wave[k]*wave[k]*wave[k]*wave[k]; sw+=q; sf+=q*frOf(k);} if(sw>1e-6){S.antHz=sf/sw; sea.x+=(xOf(S.antHz)-sea.x)*(1-Math.exp(-dt/140));}}
+      const antHz=SCALE.lo+sea.x*(SCALE.hi-SCALE.lo);
+      inZone=f.on&&antHz>=z.lo&&antHz<=z.hi;
     }
     if(showZone){
       g.fillStyle=COL["--tint-mint"]; g.fillRect(fx(z.lo,w),0,fx(z.hi,w)-fx(z.lo,w),h);
@@ -535,7 +537,7 @@ function clientTab(c){
    <p class="hint">Phone and laptop mics differ in the high frequencies, so set the zone with the same device you practise on.</p></section>
    <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
 }
-function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 21. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
+function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 22. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
 
 /* ---------- actions ---------- */
 function setActive(id){S.active=id;S.confirmDel=false;S.blockEnd=null;S.pos=0;S.quiz=null;lsSet(LSA,id);loadDraft();S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0));}
