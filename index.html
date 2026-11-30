@@ -207,8 +207,8 @@ function tutPages(c){const z=c.sound==="z", t=z?"zzz":"sss", n=z?"z":"s";
   {h:"Step 5: Now you try",kid:["Can you get the ant into the green?"],live:1,ant:1,zone:1,cue:"Later, reset the zone from the child’s best one."},
   {h:"All done!",kid:["You can pause the wave, or keep a picture of it to compare.","Next: Free play, or start a Quest."],live:1,ant:1,zone:1,end:1,cue:"Free play has no scoring. A Quest counts tries and moves through the levels."}
  ];}
-const DEFAULT_ZONE={s:{lo:5000,hi:9500},z:{lo:4500,hi:9000}};
-const SCALE={lo:1500,hi:10500};
+const DEFAULT_ZONE={s:{lo:5000,hi:12000},z:{lo:4500,hi:12000}};
+const SCALE={lo:1500,hi:11500};
 
 /* ---------- state ---------- */
 const LS="aotw-clients", LSD="aotw-draft", LSA="aotw-active";
@@ -297,8 +297,8 @@ function startCal(src){ if(!S.mic.on){toast("Start the microphone first");return
 function finishCal(){
   const c=cur(), cal=S.cal; S.cal=null;
   if(!c||cal.frames.length<15){toast("Didn’t hear a long enough hiss. Try again, a bit closer to the mic.");render();return;}
-  const m=median(cal.frames); c.zone={lo:Math.round(m*.88/50)*50,hi:Math.round(Math.min(11000,m*1.3)/50)*50,src:cal.src,mid:Math.round(m),date:today()};
-  saveAll(); toast(`Green zone set: ${khz(c.zone.lo)} to ${khz(c.zone.hi)}`); render();
+  const m=median(cal.frames); c.zone={lo:Math.round(m*.88/50)*50,hi:12000,src:cal.src,mid:Math.round(m),date:today()};
+  saveAll(); toast(`Green starts at ${khz(c.zone.lo)}`); render();
 }
 
 /* ---------- drawing (direct to canvas each frame) ---------- */
@@ -452,7 +452,7 @@ function adultPanel(c){
   const scoring=(S.mode==="quest"&&S.questOn)||S.mode==="quiz";
   const keys=scoring?`<div class="card stack"><div class="keys">${Object.entries(RES).map(([k,l])=>`<button type="button" class="key k-${k}" data-act="trial" data-r="${k}">${l}</button>`).join("")}</div>
     <div class="row between"><span class="hint num">${S.draft.trials.length} tries this session${S.mode==="quest"?`, level ${c.level||1}`:""}</span><div class="row">${S.mode==="quest"?`<button class="btn ghost sm" type="button" data-act="questSetup">Change setup</button>`:""}<button class="btn ghost sm" type="button" data-act="undo" ${S.draft.trials.length?"":"disabled"}>Undo last</button><button class="btn sm" type="button" data-act="finish" ${S.draft.trials.length?"":"disabled"}>Finish and save</button></div></div></div>`:"";
-  const zoneTxt=`${c.zone?`Green zone ${khz(z.lo)} to ${khz(z.hi)}, set ${c.zone.src==="you"?"from your /"+c.sound+"/":"from the child’s best"} on ${fmt(c.zone.date)}.`:`Green zone ${khz(z.lo)} to ${khz(z.hi)} is a starting guess. Set it from a real /${c.sound}/.`}`;
+  const zoneTxt=`${c.zone?`Green starts at ${khz(z.lo)}, set ${c.zone.src==="you"?"from your /"+c.sound+"/":"from the child’s best"} on ${fmt(c.zone.date)}.`:`Green starts at ${khz(z.lo)}, a starting guess. Set it from a real /${c.sound}/.`}`;
   const tp=tutNow(c);
   const learn=tp?`<div class="callout c-pear"><b>Your cue</b><p>${esc(tp.cue)}</p></div>`:"";
   const quest=S.mode==="quest"&&!S.questOn?questSetup(c):"";
@@ -507,8 +507,8 @@ function clientTab(c){
   return `<main class="stack"><section class="card stack"><h2>Client</h2>
    <div class="cols"><label class="f" for="cCode">Code<input type="text" id="cCode" data-in="code" value="${esc(c.code)}" maxlength="24" autocomplete="off"></label>
     <label class="f" for="cSound">Sound<select id="cSound" data-ch="sound"><option value="s" ${c.sound==="s"?"selected":""}>/s/</option><option value="z" ${c.sound==="z"?"selected":""}>/z/</option></select></label>
-    <label class="f" for="cLo">Green zone from (Hz)<input type="number" id="cLo" data-ch="zlo" inputmode="numeric" min="1500" max="11000" step="50" value="${z.lo}"></label>
-    <label class="f" for="cHi">Green zone to (Hz)<input type="number" id="cHi" data-ch="zhi" inputmode="numeric" min="1500" max="11000" step="50" value="${z.hi}"></label></div>
+    <label class="f" for="cLo">Green zone from (Hz)<input type="number" id="cLo" data-ch="zlo" inputmode="numeric" min="1500" max="12000" step="50" value="${z.lo}"></label>
+    <label class="f" for="cHi">Green zone to (Hz)<input type="number" id="cHi" data-ch="zhi" inputmode="numeric" min="1500" max="12000" step="50" value="${z.hi}"></label></div>
    <p class="hint">Phone and laptop mics differ in the high frequencies, so set the zone with the same device you practise on.</p></section>
    <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
 }
@@ -587,7 +587,7 @@ $app.addEventListener("change",e=>{
   const k=t.dataset.ch; if(!k) return;
   if(k==="client"){setActive(t.value);render();return;}
   if(k==="sound"){c.sound=t.value;c.zone=null;c.level=1;saveAll();render();return;}
-  if(k==="zlo"||k==="zhi"){const v=parseInt(t.value,10);if(isNaN(v))return;const z=Object.assign({},zoneOf(c),c.zone||{});z[k==="zlo"?"lo":"hi"]=Math.max(1500,Math.min(11000,v));if(z.lo>=z.hi){toast("“From” needs to be lower than “to”");render();return;}z.src=z.src||"you";z.date=today();c.zone=z;saveAll();render();return;}
+  if(k==="zlo"||k==="zhi"){const v=parseInt(t.value,10);if(isNaN(v))return;const z=Object.assign({},zoneOf(c),c.zone||{});z[k==="zlo"?"lo":"hi"]=Math.max(1500,Math.min(12000,v));if(z.lo>=z.hi){toast("“From” needs to be lower than “to”");render();return;}z.src=z.src||"you";z.date=today();c.zone=z;saveAll();render();return;}
 });
 $app.addEventListener("input",e=>{const t=e.target,c=cur(); if(t.dataset.in==="sens"){S.thr=16-(+t.value);try{localStorage.setItem("aotw-sens",t.value);}catch(err){} return;} if(t.dataset.in==="code"&&t.value.trim()){c.code=t.value.trim();clearTimeout(S.saveT);S.saveT=setTimeout(saveAll,600);}});
 $app.addEventListener("submit",e=>{e.preventDefault(); if(e.target.dataset.form!=="add")return;
