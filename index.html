@@ -203,8 +203,8 @@ function tutPages(c){const z=c.sound==="z", t=z?"zzz":"sss", n=z?"z":"s";
   {num:4,h:`Step 4: ‘${t[0].toUpperCase()+t.slice(1)}’ sounds`,kid:[`For a clear ‘${t}’ the hill is far to the right.`],model:"clear",cue:`Model your own ‘${t}’ after this so they hear it.`},
   {h:`Step 4: ‘${t[0].toUpperCase()+t.slice(1)}’. Now you try`,kid:[`Say a long ‘${t}’.`,"Where does your hill sit?"],live:1,model:"clear",cue:"No judging yet. Just notice where the hill is."},
   {num:5,h:`Step 5: Slushy or clear ${n}`,kid:[`A slushy ${n} lets air out the sides. Its hill slides to the middle.`,`A clear ${n} keeps the hill on the right. Switch the waves to compare.`],toggle:["slushy","clear"],cue:`Model a slushy ${n} and a clear ${n} yourself with the mic on after this page.`},
-  {h:"Step 5: The ant and the green",kid:["The ant sits on top of the hill.",`Green is where a clear ${n} lands.`],model:"clear",ant:1,zone:1,cue:`Set the green zone now: open “Mic and live sound”, tap “Set from my /${n}/” and hold your best one.`},
-  {h:"Step 5: Now you try",kid:["Can you get the ant into the green?"],live:1,ant:1,zone:1,cue:"Later, reset the zone from the child’s best one."},
+  {h:"Step 5: The ant and the green",kid:["The ant sits on top of the hill.",`Green is where a clear ${n} lands.`],model:"clear",ant:1,zone:1,cue:`On the next page you set where green starts, from your own ${n}.`},
+  {h:"Step 5: Now you try",kid:["Can you get the ant into the green?"],live:1,ant:1,zone:1,cue:`First tap “Set green from my ${n}” and hold your clearest ${n} for 2 seconds. Then try a slushy one: the ant should drop out of the green. Later, reset it from the child’s best.`},
   {h:"All done!",kid:["You can pause the wave, or keep a picture of it to compare.","Next: Free play, or start a Quest."],live:1,ant:1,zone:1,end:1,cue:"Free play has no scoring. A Quest counts tries and moves through the levels."}
  ];}
 const DEFAULT_ZONE={s:{lo:5000,hi:12000},z:{lo:4500,hi:12000}};
@@ -293,7 +293,7 @@ function trySummary(){const fr=S.tryFrames;return {m1:Math.round(median(fr.map(x
 function resetTry(){S.tryFrames=[];S.hold=0;S.bestHold=0;}
 
 /* ---------- calibration ---------- */
-function startCal(src){ if(!S.mic.on){toast("Start the microphone first");return;} S.liveOpen=true; S.cal={src,t0:performance.now(),frames:[]}; toast(src==="you"?"Hold your best “sss” now…":"Child holds their best “sss” now…"); render(); }
+function startCal(src){ if(!S.mic.on){toast("Start the microphone first");return;} S.cal={src,t0:performance.now(),frames:[]}; toast(src==="you"?"Hold your best “sss” now…":"Child holds their best “sss” now…"); render(); }
 function finishCal(){
   const c=cur(), cal=S.cal; S.cal=null;
   if(!c||cal.frames.length<15){toast("Didn’t hear a long enough hiss. Try again, a bit closer to the mic.");render();return;}
@@ -429,7 +429,7 @@ function kidPanel(c){
       <span class="row"><button class="btn sm" type="button" data-act="learnPrev" ${i?"":"disabled"}>Back</button>${tp.end?`<button class="btn sm" type="button" data-act="mode" data-m="free">Free play</button><button class="btn sm primary" type="button" data-act="mode" data-m="quest">Start a Quest</button>`:`<button class="btn sm primary" type="button" data-act="learnNext">Next</button>`}</span></div>
      <div class="tut"><h2>${esc(tp.h)}</h2>${tp.kid.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
      ${seaBox("")}
-     <div class="seabtns">${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live?`<button class="btn sm" type="button" data-act="pause">${S.paused?"Start wave":"Pause wave"}</button><button class="btn sm" type="button" data-act="ghost">${S.ghost?"Clear picture":"Keep a picture"}</button>`:""}${tp.live&&tp.model?`<span class="hint">Red line: my ${esc(nm(tp.model))}</span>`:""}</div>
+     <div class="seabtns">${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live?`<button class="btn sm" type="button" data-act="pause">${S.paused?"Start wave":"Pause wave"}</button><button class="btn sm" type="button" data-act="ghost">${S.ghost?"Clear picture":"Keep a picture"}</button>`:""}${tp.live&&tp.zone&&!tp.end?`<button class="btn sm primary" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set green from my ${c.sound}</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set green from child’s best</button>`:""}${tp.live&&tp.model?`<span class="hint">Red line: my ${esc(nm(tp.model))}</span>`:""}</div>
      ${tp.live&&!S.mic.on?`<p class="kidmsg">Start the microphone to try it</p>`:""}</section>`;
   }
   return `<section class="kidp" aria-label="Child"><div class="kidtop"><span class="pill">${S.mode==="quest"?`Level ${c.level||1}: ${esc(levelsOf(c)[(c.level||1)-1].name)}`:S.mode==="quiz"?"Quiz: no wave":"Free play"}</span>${total?`<span class="hint num">Try ${Math.min(blockTrials.length+1,total)} of ${total}</span>`:""}</div>
@@ -503,7 +503,7 @@ function clientTab(c){
    <p class="hint">Phone and laptop mics differ in the high frequencies, so set the zone with the same device you practise on.</p></section>
    <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
 }
-function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
+function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 9. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
 
 /* ---------- actions ---------- */
 function setActive(id){S.active=id;S.confirmDel=false;S.blockEnd=null;S.pos=0;S.quiz=null;lsSet(LSA,id);loadDraft();S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0));}
