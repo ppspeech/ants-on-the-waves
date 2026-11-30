@@ -314,7 +314,7 @@ function paint(f,t,dt){
   const c=cur(); if(!c) return; const z=zoneOf(c);
   const kid=document.getElementById("seaC"), ant=document.getElementById("ant");
   if(kid){
-    const tp=tutNow(c), live=!tp||tp.live, mk=tp&&(tp.toggle?tp.toggle[S.tutT?1:0]:tp.model), showZone=!tp||tp.zone, showAnt=!tp||tp.ant;
+    const tp=tutNow(c), live=!tp||tp.live||S.mic.on, mk=tp&&(tp.toggle?tp.toggle[S.tutT?1:0]:tp.model), showZone=!tp||tp.zone, showAnt=!tp||tp.ant;
     const {w,h,d}=fitCanvas(kid); const g=kid.getContext("2d"); g.clearRect(0,0,w,h);
     const N=72; if(!wave||wave.length!==N) wave=new Float32Array(N);
     const frOf=k=>SCALE.lo+k/(N-1)*(SCALE.hi-SCALE.lo), xOf=fr=>(Math.max(SCALE.lo,Math.min(SCALE.hi,fr))-SCALE.lo)/(SCALE.hi-SCALE.lo);
@@ -325,10 +325,11 @@ function paint(f,t,dt){
       for(let k=0;k<N;k++) wave[k]+=(modelY(mk,frOf(k))*.85-wave[k])*ease;
       const pk=MODELS[mk].hills[0][0]; sea.x+=(xOf(pk)-sea.x)*ease; inZone=showZone&&pk>=z.lo&&pk<=z.hi;
     } else if(!S.paused){ // the live sound, smoothed across pitch and over time
-      const loud=f.spec&&f.db>(S.noise==null?-200:S.noise)+6; let top=-200; const raw=new Float32Array(N);
-      if(loud){const half=Math.max(2,Math.round(450/f.binHz)); for(let k=0;k<N;k++){const i=Math.round(frOf(k)/f.binHz); let v=0,n=0; for(let j=-half;j<=half;j++){const q=f.spec[i+j]; if(q>-200){v+=q;n++;}} raw[k]=n?v/n:-200; if(raw[k]>top) top=raw[k];}
-        sea.top=sea.top==null?top:Math.max(top,sea.top-dt*.01);}
-      for(let k=0;k<N;k++){const y=loud?Math.pow(Math.max(0,Math.min(1,(raw[k]-(sea.top-36))/36)),1.6):0; wave[k]+=(y-wave[k])*ease;}
+      const has=!!f.spec&&f.db>-150, loud=has&&f.db>(S.noise==null?-200:S.noise)+6; let top=-200; const raw=new Float32Array(N);
+      sea.lev=(sea.lev||0)+((loud?1:.38)-(sea.lev||0))*(1-Math.exp(-dt/400));
+      if(has){const half=Math.max(2,Math.round(450/f.binHz)); for(let k=0;k<N;k++){const i=Math.round(frOf(k)/f.binHz); let v=0,n=0; for(let j=-half;j<=half;j++){const q=f.spec[i+j]; if(q>-200){v+=q;n++;}} raw[k]=n?v/n:-200; if(raw[k]>top) top=raw[k];}
+        sea.top=sea.top==null?top:Math.max(top,sea.top-dt*.02);}
+      for(let k=0;k<N;k++){const y=has?Math.pow(Math.max(0,Math.min(1,(raw[k]-(sea.top-36))/36)),1.6)*sea.lev:0; wave[k]+=(y-wave[k])*ease;}
       if(f.fric&&f.m1s) sea.x+=(xOf(f.m1s)-sea.x)*(1-Math.exp(-dt/320));
       inZone=f.on&&f.m1s>=z.lo&&f.m1s<=z.hi;
     }
@@ -344,7 +345,7 @@ function paint(f,t,dt){
     g.fillStyle=COL["--color-sea-soft"]; g.fill();
     g.lineJoin="round"; g.beginPath(); for(let x=0;x<=w;x+=4*d) x?g.lineTo(x,wy(x)):g.moveTo(x,wy(x)); g.strokeStyle=COL["--color-sea"]; g.lineWidth=4*d; g.stroke();
     const line=(fn,col,dash)=>{g.beginPath(); for(let x=0;x<=w;x+=4*d) x?g.lineTo(x,fn(x)):g.moveTo(x,fn(x)); g.strokeStyle=col; g.lineWidth=3*d; g.setLineDash(dash); g.stroke(); g.setLineDash([]);};
-    if(live&&mk){const ma=new Float32Array(N); for(let k=0;k<N;k++) ma[k]=modelY(mk,frOf(k))*.7; line(curve(ma),COL["--color-coral-deep"],[]);}
+    if(live&&mk){const ma=new Float32Array(N); for(let k=0;k<N;k++) ma[k]=modelY(mk,frOf(k))*.85; line(curve(ma),COL["--color-coral-deep"],[]);}
     if(S.ghost&&S.ghost.length===N) line(curve(S.ghost),COL["--color-ink"],[6*d,6*d]);
     if(ant){ if(showAnt){const ax=Math.max(.04,Math.min(.96,sea.x))*w; ant.style.left=(ax/d)+"px"; ant.style.top=(wy(ax)/d)+"px"; ant.classList.remove("hide");} else ant.classList.add("hide"); }
   }
@@ -429,7 +430,7 @@ function kidPanel(c){
       <span class="row"><button class="btn sm" type="button" data-act="learnPrev" ${i?"":"disabled"}>Back</button>${tp.end?`<button class="btn sm" type="button" data-act="mode" data-m="free">Free play</button><button class="btn sm primary" type="button" data-act="mode" data-m="quest">Start a Quest</button>`:`<button class="btn sm primary" type="button" data-act="learnNext">Next</button>`}</span></div>
      <div class="tut"><h2>${esc(tp.h)}</h2>${tp.kid.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
      ${seaBox("")}
-     <div class="seabtns">${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live?`<button class="btn sm" type="button" data-act="pause">${S.paused?"Start wave":"Pause wave"}</button><button class="btn sm" type="button" data-act="ghost">${S.ghost?"Clear picture":"Keep a picture"}</button>`:""}${tp.live&&tp.zone&&!tp.end?`<button class="btn sm primary" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set green from my ${c.sound}</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set green from child’s best</button>`:""}${tp.live&&tp.model?`<span class="hint">Red line: my ${esc(nm(tp.model))}</span>`:""}</div>
+     <div class="seabtns">${tp.toggle?`<span class="pill">Showing: ${esc(nm(mk))}</span><button class="btn sm primary" type="button" data-act="tutSwitch">Switch waves</button>`:""}${tp.live||S.mic.on?`<button class="btn sm" type="button" data-act="pause">${S.paused?"Start wave":"Pause wave"}</button><button class="btn sm" type="button" data-act="ghost">${S.ghost?"Clear picture":"Keep a picture"}</button>`:""}${tp.live&&tp.zone&&!tp.end?`<button class="btn sm primary" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set green from my ${c.sound}</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set green from child’s best</button>`:""}${S.mic.on&&(tp.model||mk)?`<span class="hint">Red line: my ${esc(nm(mk||tp.model))}</span>`:""}</div>
      ${tp.live&&!S.mic.on?`<p class="kidmsg">Start the microphone to try it</p>`:""}</section>`;
   }
   return `<section class="kidp" aria-label="Child"><div class="kidtop"><span class="pill">${S.mode==="quest"?`Level ${c.level||1}: ${esc(levelsOf(c)[(c.level||1)-1].name)}`:S.mode==="quiz"?"Quiz: no wave":"Free play"}</span>${total?`<span class="hint num">Try ${Math.min(blockTrials.length+1,total)} of ${total}</span>`:""}</div>
@@ -503,7 +504,7 @@ function clientTab(c){
    <p class="hint">Phone and laptop mics differ in the high frequencies, so set the zone with the same device you practise on.</p></section>
    <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
 }
-function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 9. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
+function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 10. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
 
 /* ---------- actions ---------- */
 function setActive(id){S.active=id;S.confirmDel=false;S.blockEnd=null;S.pos=0;S.quiz=null;lsSet(LSA,id);loadDraft();S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0));}
