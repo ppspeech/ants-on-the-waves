@@ -374,19 +374,11 @@ function render(){
 $app.addEventListener("focusout",()=>setTimeout(()=>{if(S.pending)render();},0));
 function logo(){return `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="var(--color-sea-soft)"/><path d="M3 21c4-6 7-6 10 0s7 6 10 0 5-5 6-4" fill="none" stroke="var(--color-sea)" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="10" r="3.2" fill="var(--color-ink)"/><circle cx="12" cy="11" r="2.4" fill="var(--color-ink)"/></svg>`;}
 function bar(){
-  const ids=Object.keys(S.clients).sort((x,y)=>(S.clients[x].code||"").localeCompare(S.clients[y].code||"")); const c=cur();
-  const t=[["practice","Practice"],["progress","Progress"],["client","Client"]];
-  return `<header class="bar"><div class="brand">${logo()}<h1>Ants on the Waves</h1></div>
-   ${c&&!S.adding?`<nav class="tabs" role="tablist" aria-label="Sections">${t.map(([k,l])=>`<button class="tab" type="button" role="tab" aria-selected="${S.tab===k}" data-act="tab" data-tab="${k}">${l}</button>`).join("")}</nav>`:""}
-   <div class="clientbar">${ids.length?`<label class="vh" for="clientSel">Client</label><select id="clientSel" data-ch="client">${ids.map(i=>`<option value="${esc(i)}"${i===S.active?" selected":""}>${esc(S.clients[i].code)} (/${S.clients[i].sound}/)</option>`).join("")}</select><button class="btn" type="button" data-act="add">+ Client</button>`:""}</div></header>`;
+  return `<header class="bar"><div class="brand">${logo()}<h1>Ants on the Waves</h1></div><div class="row">${cur()?micBox():""}</div></header>`;
 }
-function banner(){
-  return `<div class="banner"><b>Saved on this device only.</b> ${S.localOk?"Clearing browser data deletes clients, so export a backup now and then.":"This browser isn’t saving, so export before you close it."} <button class="btn sm" type="button" data-act="backup">Export backup</button><button class="btn sm" type="button" data-act="restore">Import backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>`;
-}
+function banner(){return "";}
 function body(){
   const c=cur(); if(!c||S.adding) return emptyState();
-  if(S.tab==="progress") return progressTab(c);
-  if(S.tab==="client") return clientTab(c);
   return practiceTab(c);
 }
 function emptyState(){
@@ -405,8 +397,8 @@ function micBox(){
 }
 function practiceTab(c){
   const z=zoneOf(c);
-  const modes=[["learn","Learn"],["free","Free play"],["quest","Quest"],["quiz","Quiz"]];
-  const head=`<div class="modes"><div class="seg" role="group" aria-label="Mode">${modes.map(([k,l])=>`<button type="button" data-act="mode" data-m="${k}" aria-pressed="${S.mode===k}">${l}</button>`).join("")}</div><div class="row"><label class="row" for="sens" style="flex-wrap:nowrap;gap:var(--space-xs)"><span class="lab">Sensitivity</span><span class="hint">low</span><input type="range" id="sens" data-in="sens" min="2" max="14" step="1" value="${16-S.thr}" style="width:8rem;min-width:0"><span class="hint">high</span></label>${micBox()}</div></div>
+  const modes=[["learn","Learn"],["free","Free play"],["quest","Quest"]];
+  const head=`<div class="modes"><div class="seg" role="group" aria-label="Mode">${modes.map(([k,l])=>`<button type="button" data-act="mode" data-m="${k}" aria-pressed="${S.mode===k}">${l}</button>`).join("")}</div></div>
    ${S.mic.err?`<div class="callout c-coral"><p>${esc(S.mic.err)}</p></div>`:""}`;
   return `<main class="stack">${head}<div class="prac">${kidPanel(c)}${adultPanel(c)}</div></main>`;
 }
@@ -417,24 +409,21 @@ function curItem(c){
   const lv=c.level||1, L=levelsOf(c)[lv-1], st=setupOf(c); const i=S.order.length?S.order[S.pos%S.order.length]:S.pos; const w=L.items[i%L.items.length];
   return st.carrier&&(lv===3||lv===4)?`Say ${w} again`:w;
 }
-function showFb(c){
-  if(S.mode==="quiz") return false; if(S.mode!=="quest") return true;
-  return S.fbShow;
-}
+function showFb(c){return true;}
 function kidPanel(c){
   const item=curItem(c); const pic=picFor(item); const st=setupOf(c);
   const blockTrials=S.mode==="quest"?S.draft.trials.filter(t=>t.block===S.block):(S.mode==="quiz"&&S.quiz?S.quiz.res:[]);
   const total=S.mode==="quest"?st.n:(S.mode==="quiz"&&S.quiz?S.quiz.items.length:0);
   if(S.blockEnd){const b=S.blockEnd;
     return `<section class="kidp" aria-label="Child"><div class="blockend"><p class="hint">${b.title}</p><p class="big">${b.big}</p><div class="stars">${b.res.map(r=>star(r==="ok"?"on":r==="mid"?"mid":"miss")).join("")}</div><p class="kidmsg">${esc(b.msg)}</p>
-     <div class="row" style="justify-content:center">${b.next?`<button class="btn primary" type="button" data-act="${b.next}">${esc(b.nextLabel)}</button>`:""}<button class="btn" type="button" data-act="finish">Finish and save session</button></div></div></section>`;}
+     <div class="row" style="justify-content:center">${b.next?`<button class="btn primary" type="button" data-act="${b.next}">${esc(b.nextLabel)}</button>`:""}<button class="btn" type="button" data-act="mode" data-m="free">Free play</button></div></div></section>`;}
   const fb=showFb(c);
   const seaBtns=`<div class="seabtns"><button class="btn sm" type="button" data-act="pause" aria-pressed="${S.paused}">${S.paused?"Start wave":"Pause wave"}</button><button class="btn sm" type="button" data-act="ghost">${S.ghost?"Clear picture":"Keep a picture"}</button></div>`;
   const seaBox=cover=>`<div class="sea"><canvas id="seaC" aria-hidden="true"></canvas><span class="ant hide" id="ant" aria-hidden="true">🐜</span>${cover}</div>`;
   if(S.mode==="learn"){
     const P=tutPages(c), i=Math.min(S.learnStep,P.length-1), tp=P[i]; const mk=tp.toggle?tp.toggle[S.tutT?1:0]:null;
     const nm=k=>k==="clear"||k==="slushy"?`${MODELS[k].name} ${c.sound}`:MODELS[k].name;
-    return `<section class="kidp" aria-label="Child"><div class="tutnav"><ol class="dots" aria-label="Tutorial page ${i+1} of ${P.length}">${P.map((q,k)=>`<li class="dot ${q.num?"n":""} ${k<i?"past":k===i?"now":""}">${q.num||""}</li>`).join("")}</ol>
+    return `<section class="kidp" aria-label="Child"><div class="tutnav"><span class="hint num">${i+1} of ${P.length}</span>
       <span class="row"><button class="btn sm" type="button" data-act="learnPrev" ${i?"":"disabled"}>Back</button>${tp.end?`<button class="btn sm" type="button" data-act="mode" data-m="free">Free play</button><button class="btn sm primary" type="button" data-act="mode" data-m="quest">Start a Quest</button>`:`<button class="btn sm primary" type="button" data-act="learnNext">Next</button>`}</span></div>
      <div class="tut"><h2>${esc(tp.h)}</h2>${tp.kid.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
      ${seaBox("")}
@@ -452,13 +441,16 @@ function adultPanel(c){
   const z=zoneOf(c), st=setupOf(c);
   const scoring=(S.mode==="quest"&&S.questOn)||S.mode==="quiz";
   const keys=scoring?`<div class="card stack"><div class="keys">${Object.entries(RES).map(([k,l])=>`<button type="button" class="key k-${k}" data-act="trial" data-r="${k}">${l}</button>`).join("")}</div>
-    <div class="row between"><span class="hint num">${S.draft.trials.length} tries this session${S.mode==="quest"?`, level ${c.level||1}`:""}</span><div class="row">${S.mode==="quest"?`<button class="btn ghost sm" type="button" data-act="questSetup">Change setup</button>`:""}<button class="btn ghost sm" type="button" data-act="undo" ${S.draft.trials.length?"":"disabled"}>Undo last</button><button class="btn sm" type="button" data-act="finish" ${S.draft.trials.length?"":"disabled"}>Finish and save</button></div></div></div>`:"";
+    <div class="row between"><span class="hint num">Level ${c.level||1}</span><div class="row">${S.mode==="quest"?`<button class="btn ghost sm" type="button" data-act="questSetup">Change setup</button>`:""}<button class="btn ghost sm" type="button" data-act="undo" ${S.draft.trials.length?"":"disabled"}>Undo last</button></div></div></div>`:"";
   const zoneTxt=`${c.zone?`Green starts at ${khz(z.lo)}, set ${c.zone.src==="you"?"from your /"+c.sound+"/":"from the child’s best"} on ${fmt(c.zone.date)}.`:`Green starts at ${khz(z.lo)}, a starting guess. Set it from a real /${c.sound}/.`}`;
   const tp=tutNow(c);
-  const learn=tp?`<div class="callout c-pear"><b>Your cue</b><p>${esc(tp.cue)}</p></div>`:"";
+  const learn="";
   const quest=S.mode==="quest"&&!S.questOn?questSetup(c):"";
   return `<section class="adult" aria-label="Your panel">${keys}${learn}${quest}
-   <details class="card" id="liveBox" ${S.liveOpen?"open":""}><summary><span style="flex:1">Mic and live sound</span><span class="pill" id="nState">Quiet</span></summary><div class="stack">
+   <details class="card" id="liveBox" ${S.liveOpen?"open":""}><summary><span style="flex:1">Settings</span></summary><div class="stack">
+    <div class="cols"><label class="f" for="cSound">Sound<select id="cSound" data-ch="sound"><option value="s" ${c.sound==="s"?"selected":""}>s</option><option value="z" ${c.sound==="z"?"selected":""}>z</option></select></label>
+    <label class="f" for="sens">Mic sensitivity<span class="row" style="flex-wrap:nowrap"><span class="hint">low</span><input type="range" id="sens" data-in="sens" min="2" max="14" step="1" value="${16-S.thr}" style="flex:1;min-width:0"><span class="hint">high</span></span></label></div>
+    <div class="row"><span class="lab">The app hears:</span><span class="pill" id="nState">Quiet</span></div>
     <div class="nums"><div class="n"><b id="nM1">–</b><span>centre (M1) now</span></div><div class="n"><b id="nM3">–</b><span>skew (M3) now</span></div><div class="n"><b id="nTry">–</b><span>this try</span></div></div>
         <p class="hint">${zoneTxt}</p><div class="row"><button class="btn sm" type="button" data-act="cal" data-src="you" ${S.cal?"disabled":""}>Set from my /${c.sound}/</button><button class="btn sm" type="button" data-act="cal" data-src="child" ${S.cal?"disabled":""}>Set from child’s best</button></div></div></details></section>`;
 }
@@ -471,7 +463,6 @@ function questSetup(c){
     <div class="opt"><span class="lab">Tries in a block</span>${seg("n",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]],st.n)}</div>
     <div class="opt"><span class="lab">Order</span>${seg("random",[[false,"In order"],[true,"Mixed up"]],st.random)}</div>
     <div class="opt"><span class="lab">Carrier phrase</span>${seg("carrier",[[false,"Off"],[true,"“Say … again”"]],st.carrier)}${words?"":`<span class="hint">Used on the word levels (3 and 4).</span>`}</div>
-    <div class="opt"><span class="lab">Wave</span>${seg("wave",[["always","Always"],["auto","Fades"],["hidden","Hidden"]],st.wave)}<span class="hint">${st.wave==="auto"?`Fades with the level: shown on ${Math.round(L[lv-1].fb*100)}% of tries here.`:st.wave==="always"?"Shown on every try.":"Never shown: they listen to themselves."}</span></div>
    </div>
    <p class="hint">8 in 10 or better moves up a level; 4 in 10 or worse moves back. Great counts 1, Okay counts half.</p></div>`;
 }
@@ -510,7 +501,7 @@ function clientTab(c){
    <p class="hint">Phone and laptop mics differ in the high frequencies, so set the zone with the same device you practise on.</p></section>
    <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
 }
-function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 14. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
+function cite(){return `<p class="cite">Measures follow Praat’s spectral moments for fricatives: centre of gravity (M1) and skewness (M3) over 1–11 kHz in ~43 ms slices. A visual guide, not a diagnosis; your ear decides. Lateral /s/ example: McAuliffe, M. J., &amp; Cornwell, P. L. (2008), IJLCD 43(2), 219–229, where M1 rose from about 3.7 kHz to 6.8 kHz with treatment. Version 15. Practice structure inspired by <a href="https://bitslabstart.com/" target="_blank" rel="noopener">staRt</a>.</p>`;}
 
 /* ---------- actions ---------- */
 function setActive(id){S.active=id;S.confirmDel=false;S.blockEnd=null;S.pos=0;S.quiz=null;lsSet(LSA,id);loadDraft();S.block=1+Math.max(0,...S.draft.trials.map(t=>t.block||0));}
@@ -564,7 +555,7 @@ $app.addEventListener("click",e=>{
       render(); break;}
     case "undo": {const t=S.draft.trials.pop(); if(t&&t.quiz&&S.quiz){S.quiz.res.pop();S.quiz.i=Math.max(0,S.quiz.i-1);} else if(t) S.pos=Math.max(0,S.pos-1); S.blockEnd=null; keepDraft(); render(); break;}
     case "nextBlock": S.blockEnd=null; S.block++; S.pos=0; buildOrder(c); nextFb(c); render(); break;
-    case "questStart": S.questOn=true; S.blockEnd=null; if(S.draft.trials.some(t=>t.block===S.block)) S.block++; S.pos=0; buildOrder(c); nextFb(c); resetTry(); render(); break;
+    case "questStart": S.questOn=true; S.draft=newDraft(); keepDraft(); S.block=1; S.blockEnd=null; S.pos=0; buildOrder(c); nextFb(c); resetTry(); render(); break;
     case "questSetup": S.questOn=false; render(); break;
     case "setup": {const k=b.dataset.k, v=b.dataset.v; c.setup=setupOf(c); c.setup[k]=k==="n"?+v:k==="wave"?v:v==="true"; saveAll(); render(); break;}
     case "modelSet": if(wave){let mx=0; wave.forEach(v=>{if(v>mx)mx=v;}); if(mx<.15){toast("Make the sound, pause the wave, then tap this");break;} CM[b.dataset.k]=Array.from(wave,v=>+Math.min(1,v/mx).toFixed(3)); lsSet("aotw-models",CM); toast("Red line set from your wave");} render(); break;
@@ -600,7 +591,8 @@ $app.addEventListener("toggle",e=>{if(e.target.id==="liveBox")S.liveOpen=e.targe
 /* ---------- boot ---------- */
 try{const st=JSON.parse(localStorage.getItem(LS)||"{}")||{};Object.values(st).forEach(x=>{if(x&&x.id)S.clients[x.id]=x;});}catch(e){S.localOk=false;}
 {const a=lsGet(LSA),ids=Object.keys(S.clients); if(S.clients[a])setActive(a); else if(ids.length)setActive(ids[0]);}
-render(); requestAnimationFrame(tick);
+if(!cur()){const c={id:uid(),code:"me",sound:"s",zone:null,level:1,sessions:[],created:Date.now()}; S.clients[c.id]=c; setActive(c.id); saveAll();}
+S.tab="practice"; render(); requestAnimationFrame(tick);
 })();
 </script>
 
